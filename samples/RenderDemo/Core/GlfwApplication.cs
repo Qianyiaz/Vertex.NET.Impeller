@@ -84,21 +84,25 @@ public sealed class GlfwApplication : IApplication
             RenderFrame();
             GLFW.PollEvents();
         }
-
-        _surface.Dispose();
-        _swapChain.Dispose();
-        _context.Dispose();
-
-        if (OperatingSystem.IsWindowsVersionAtLeast(10, 0, 17763))
-            WindowsThemeHelper.SystemThemeWatcher.UnWatch(GLFW.GetWin32Window(_window));
-
-        GLFW.SetFramebufferSizeCallback(_window, default(GLFWframebuffersizefun));
-        GLFW.DestroyWindow(_window);
-        GLFW.Terminate();
         return true;
     }
 
     public void SetScene(IScene scene) => _scene = scene;
+
+    public unsafe void Dispose()
+    {
+        if (OperatingSystem.IsWindowsVersionAtLeast(10, 0, 17763))
+            WindowsThemeHelper.SystemThemeWatcher.UnWatch(GLFW.GetWin32Window(_window));
+        
+        _surface.Dispose();
+        _swapChain.Dispose();
+
+        GLFW.SetFramebufferSizeCallback(_window, default(GLFWframebuffersizefun));
+        GLFW.DestroyWindow(_window);
+
+        _context.Dispose();
+        GLFW.Terminate();
+    }
 
     private unsafe void Resize(GLFWwindow* _, int width, int height)
     {
@@ -117,8 +121,8 @@ public sealed class GlfwApplication : IApplication
                    { Width = _parameters.Width, Height = _parameters.Height }))
         {
             _scene!.Render(builder, _parameters);
-            using (var displayList = builder.CreateDisplayListNew()) 
-                _surface.DrawDisplayList(displayList);
+            using var displayList = builder.CreateDisplayListNew();
+            _surface.DrawDisplayList(displayList);
         }
 
         if (_isVulkanSupported)
@@ -134,7 +138,7 @@ public sealed class GlfwApplication : IApplication
             return false;
 
         VkSurfaceKHR surfaceKhr = default;
-        var result = GLFW.CreateWindowSurface(new VkInstance((nint)vkInfo.VkInstance), _window, null, ref surfaceKhr);
+        var result = new VkInstance((nint)vkInfo.VkInstance).CreateWindowSurface(_window, null, ref surfaceKhr);
 
         if (result == 0)
             return false;
@@ -148,5 +152,5 @@ public sealed class GlfwApplication : IApplication
         GLFW.GetProcAddress(procName);
 
     private static unsafe void* VulkanProcCallback(void* vkInstance, byte* procName, void* userData) =>
-        GLFW.GetInstanceProcAddress(new VkInstance((nint)vkInstance), procName);
+        new VkInstance((nint)vkInstance).GetInstanceProcAddress(procName);
 }

@@ -11,7 +11,7 @@
 /// <item><see cref="Run"/> blocks until the window is closed; it is not re-entrant.</item>
 /// </list>
 /// </remarks>
-public interface IApplication
+public interface IApplication : IDisposable
 {
     /// <summary>
     /// Initializes the windowing system and creates the native window.
