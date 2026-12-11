@@ -49,7 +49,7 @@ public sealed class ParagraphScene : IScene
         paragraphBuilder.PopStyle();
 
         using var paragraph = paragraphBuilder.BuildParagraphNew(parameters.Width - 40);
-        
+
         builder.Save();
         builder.DrawParagraph(paragraph, new ImpellerPoint(20, 20));
         builder.Restore();

@@ -18,7 +18,7 @@ namespace RenderDemo.Core;
 /// </remarks>
 public sealed class GlfwApplication : IApplication
 {
-    private readonly bool _isVulkanSupported = GLFW.VulkanSupported() == 1;
+    private bool _isVulkanSupported;
     private ImpellerContext _context;
     private SceneParameters _parameters = null!;
     private IScene? _scene;
@@ -30,6 +30,8 @@ public sealed class GlfwApplication : IApplication
     {
         if (GLFW.Init() == 0)
             return false;
+
+        _isVulkanSupported = GLFW.VulkanSupported() == 1;
 
         if (_isVulkanSupported)
         {
@@ -51,7 +53,7 @@ public sealed class GlfwApplication : IApplication
 
         if (OperatingSystem.IsWindowsVersionAtLeast(10, 0, 17763))
             WindowsThemeHelper.SystemThemeWatcher.Watch(GLFW.GetWin32Window(_window));
-        
+
         if (!_isVulkanSupported)
         {
             GLFW.MakeContextCurrent(_window);
@@ -64,7 +66,7 @@ public sealed class GlfwApplication : IApplication
                 new ImpellerContextVulkanSettings(null, &VulkanProcCallback))
             : Impeller.ContextCreateOpenGLESNew(
                 Impeller.GetVersion(),
-                GLProcAddressCallback,
+                GlProcAddressCallback,
                 null);
         return !_context.IsNull && (!_isVulkanSupported || InitializeVulkanBackend());
     }
@@ -93,7 +95,7 @@ public sealed class GlfwApplication : IApplication
     {
         if (OperatingSystem.IsWindowsVersionAtLeast(10, 0, 17763))
             WindowsThemeHelper.SystemThemeWatcher.UnWatch(GLFW.GetWin32Window(_window));
-        
+
         _surface.Dispose();
         _swapChain.Dispose();
 
@@ -118,7 +120,7 @@ public sealed class GlfwApplication : IApplication
     private void RenderFrame()
     {
         using (var builder = Impeller.DisplayListBuilderNew(new ImpellerRect
-                   { Width = _parameters.Width, Height = _parameters.Height }))
+        { Width = _parameters.Width, Height = _parameters.Height }))
         {
             _scene!.Render(builder, _parameters);
             using var displayList = builder.CreateDisplayListNew();
@@ -140,15 +142,12 @@ public sealed class GlfwApplication : IApplication
         VkSurfaceKHR surfaceKhr = default;
         var result = new VkInstance((nint)vkInfo.VkInstance).CreateWindowSurface(_window, null, ref surfaceKhr);
 
-        if (result == 0)
-            return false;
-
+        if (result != 0) return false;
         _swapChain = _context.VulkanSwapchainCreateNew(surfaceKhr.Handle);
         return true;
     }
 
-    // ReSharper disable once InconsistentNaming
-    private static unsafe void* GLProcAddressCallback(byte* procName, void* _) =>
+    private static unsafe void* GlProcAddressCallback(byte* procName, void* _) =>
         GLFW.GetProcAddress(procName);
 
     private static unsafe void* VulkanProcCallback(void* vkInstance, byte* procName, void* userData) =>

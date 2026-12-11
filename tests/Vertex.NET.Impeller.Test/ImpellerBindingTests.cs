@@ -126,8 +126,8 @@ public class ImpellerBindingTests
         using var filter = Impeller.ImageFilterCreateBlurNew(50.0f, 50.0f, ImpellerTileMode.TileModeClamp);
         Assert.NotEqual(ImpellerImageFilter.Null, filter);
     }
-    
-     [Fact]
+
+    [Fact]
     public void ContextCreateMetalNew_ShouldSucceedOnMac()
     {
         if (!RuntimeInformation.IsOSPlatform(OSPlatform.OSX))
@@ -205,12 +205,12 @@ public class ImpellerBindingTests
         using var builder = Impeller.DisplayListBuilderNew(null);
         var rect = new ImpellerRect(0, 0, 200, 200);
         builder.ClipRect(rect, ImpellerClipOperation.ClipOperationIntersect);
-        
+
         using var paint = Impeller.PaintNew();
         builder.DrawPaint(paint);
         builder.Restore();
     }
-    
+
     [Fact]
     public unsafe void TextureCreateWithContents_ShouldSucceed()
     {
@@ -241,7 +241,7 @@ public class ImpellerBindingTests
             Assert.NotEqual(ImpellerTexture.Null, texture);
         }
     }
-    
+
     [Fact]
     public unsafe void ParagraphBuilder_BuildParagraph_ShouldReturnNonNull()
     {
@@ -257,9 +257,9 @@ public class ImpellerBindingTests
         var text = "Hello"u8;
         fixed (byte* pText = text)
             paragraphBuilder.AddText(pText, 5);
-        
+
         paragraphBuilder.PopStyle();
-        
+
         using var paragraph = Impeller.ParagraphBuilderBuildParagraphNew(paragraphBuilder, 200);
         Assert.NotEqual(ImpellerParagraph.Null, paragraph);
 
@@ -341,7 +341,7 @@ public class ImpellerBindingTests
         using var filter = Impeller.ImageFilterCreateBlurNew(1.0f, 1.0f, ImpellerTileMode.TileModeClamp);
         paint.SetImageFilter(filter);
     }
-    
+
     [Fact]
     public void ColorFilterCreateColorMatrixNew_ShouldReturnNonNull()
     {
@@ -349,7 +349,7 @@ public class ImpellerBindingTests
         using var filter = Impeller.ColorFilterCreateColorMatrixNew(matrix);
         Assert.NotEqual(ImpellerColorFilter.Null, filter);
     }
-    
+
     [Fact]
     public void ImageFilterCreateDilateNew_ShouldReturnNonNull()
     {
@@ -381,7 +381,7 @@ public class ImpellerBindingTests
         using var composed = Impeller.ImageFilterCreateComposeNew(outer, inner);
         Assert.NotEqual(ImpellerImageFilter.Null, composed);
     }
-    
+
     [Theory]
     [InlineData(ImpellerBlurStyle.BlurStyleNormal)]
     [InlineData(ImpellerBlurStyle.BlurStyleSolid)]
@@ -392,7 +392,7 @@ public class ImpellerBindingTests
         using var filter = Impeller.MaskFilterCreateBlurNew(style, 3.0f);
         Assert.NotEqual(ImpellerMaskFilter.Null, filter);
     }
-    
+
     [Fact]
     public void PathBuilder_CubicAndQuad_ShouldNotThrow()
     {
@@ -474,7 +474,7 @@ public class ImpellerBindingTests
         using var displayList = Impeller.DisplayListBuilderCreateDisplayListNew(builder);
         Assert.NotEqual(ImpellerDisplayList.Null, displayList);
     }
-    
+
     [Fact]
     public void DisplayListBuilder_TranslateRotateScale_ShouldNotThrow()
     {
@@ -581,7 +581,7 @@ public class ImpellerBindingTests
     [InlineData(ImpellerDrawStyle.DrawStyleStrokeAndFill, 2)]
     public void ImpellerDrawStyle_Values_ShouldMatch(ImpellerDrawStyle style, int expected)
         => Assert.Equal(expected, (int)style);
-    
+
     [Fact]
     public void Context_Dispose_IsIdempotent()
     {
@@ -591,7 +591,7 @@ public class ImpellerBindingTests
         var version = Impeller.GetVersion();
         using var context = Impeller.ContextCreateMetalNew(version);
     }
-    
+
     [Fact]
     public void Paint_Dispose_IsIdempotent()
     {
@@ -609,7 +609,7 @@ public class ImpellerBindingTests
     {
         using var builder = Impeller.DisplayListBuilderNew(null);
     }
-    
+
     [Fact]
     public void ManyPaths_ShouldNotLeakMemory()
     {

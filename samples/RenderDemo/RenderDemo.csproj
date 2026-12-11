@@ -20,7 +20,7 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <ProjectReference Include="..\..\src\Vertex.NET.Impeller\Vertex.NET.Impeller.csproj"/>
-        <ProjectReference Include="..\..\external\Hexa.NET.GLFW\Hexa.NET.GLFW\Hexa.NET.GLFW.csproj"/>
+        <ProjectReference Include="..\..\src\Vertex.NET.Impeller\Vertex.NET.Impeller.csproj" />
+        <ProjectReference Include="..\..\external\Hexa.NET.GLFW\Hexa.NET.GLFW\Hexa.NET.GLFW.csproj" />
     </ItemGroup>
 </Project>

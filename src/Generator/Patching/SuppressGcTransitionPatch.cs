@@ -25,7 +25,7 @@ internal class SuppressGcTransitionPatch : MyPostPatch
                 return base.VisitMethodDeclaration(node)!;
 
             var name = GetEntryPoint(node) ?? node.Identifier.Text;
-            
+
             if (!name.StartsWith("ImpellerPathBuilder") &&
                 !name.EndsWith("Retain") &&
                 !name.EndsWith("Release") &&

@@ -1647,6 +1647,7 @@ namespace Vertex.NET.Impeller
 
         [LibraryImport(LibName, EntryPoint = "ImpellerParagraphGetLineMetrics")]
         [UnmanagedCallConv(CallConvs = new Type[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+        [SuppressGCTransition]
         internal static partial ImpellerLineMetrics ParagraphGetLineMetricsNative(ImpellerParagraph paragraph);
         public static ImpellerLineMetrics ParagraphGetLineMetrics(ImpellerParagraph paragraph)
         {
@@ -1732,6 +1733,7 @@ namespace Vertex.NET.Impeller
 
         [LibraryImport(LibName, EntryPoint = "ImpellerLineMetricsIsHardbreak")]
         [UnmanagedCallConv(CallConvs = new Type[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+        [SuppressGCTransition]
         internal static partial byte LineMetricsIsHardbreakNative(ImpellerLineMetrics metrics, nuint line);
         public static bool LineMetricsIsHardbreak(ImpellerLineMetrics metrics, nuint line)
         {
@@ -1866,6 +1868,7 @@ namespace Vertex.NET.Impeller
 
         [LibraryImport(LibName, EntryPoint = "ImpellerGlyphInfoIsEllipsis")]
         [UnmanagedCallConv(CallConvs = new Type[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+        [SuppressGCTransition]
         internal static partial byte GlyphInfoIsEllipsisNative(ImpellerGlyphInfo glyphInfo);
         public static bool GlyphInfoIsEllipsis(ImpellerGlyphInfo glyphInfo)
         {

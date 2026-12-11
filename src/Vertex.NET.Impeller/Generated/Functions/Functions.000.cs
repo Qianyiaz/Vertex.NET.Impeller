@@ -1273,6 +1273,7 @@ namespace Vertex.NET.Impeller
         /// </summary>
         [LibraryImport(LibName, EntryPoint = "ImpellerTextureGetOpenGLHandle")]
         [UnmanagedCallConv(CallConvs = new Type[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+        [SuppressGCTransition]
         internal static partial ulong TextureGetOpenGLHandleNative(ImpellerTexture texture);
         /// <summary>
         /// ------------------------------------------------------------------------------<br/>

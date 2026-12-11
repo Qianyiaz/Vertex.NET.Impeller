@@ -9,11 +9,9 @@ IScene scene = args.FirstOrDefault() switch
     _ => new TriangleScene()
 };
 
-using (var app = new GlfwApplication())
+using var app = new GlfwApplication();
+if (app.Initialize(800, 450, "Vertex.NET.Impeller RenderDemo"u8))
 {
-    if (app.Initialize(800, 450, "Vertex.NET.Impeller RenderDemo"u8))
-    {
-        app.SetScene(scene);
-        app.Run();
-    }
-};
+    app.SetScene(scene);
+    app.Run();
+}
