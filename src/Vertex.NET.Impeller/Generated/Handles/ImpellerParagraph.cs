@@ -17,14 +17,14 @@ namespace Vertex.NET.Impeller
 #if NET5_0_OR_GREATER
 	[DebuggerDisplay("{DebuggerDisplay,nq}")]
 #endif
-    public readonly partial struct ImpellerParagraph : IEquatable<ImpellerParagraph>, IDisposable
+    public partial struct ImpellerParagraph : IEquatable<ImpellerParagraph>, IDisposable
     {
         public ImpellerParagraph(nint handle)
         {
             Handle = handle;
         }
 
-        public nint Handle { get; }
+        public nint Handle { get; private set; }
         public bool IsNull => Handle == 0;
         public static ImpellerParagraph Null => new ImpellerParagraph(0);
 
@@ -40,7 +40,11 @@ namespace Vertex.NET.Impeller
         public override int GetHashCode() => Handle.GetHashCode();
         /// <inheritdoc/>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void Dispose() => Impeller.ParagraphReleaseNative(this);
+        public void Dispose()
+        {
+            Impeller.ParagraphReleaseNative(this);
+            Handle = default;
+        }
 #if NET5_0_OR_GREATER
 		private string DebuggerDisplay => string.Format("ImpellerParagraph [0x{0}]", Handle.ToString("X"));
 #endif

@@ -17,14 +17,14 @@ namespace Vertex.NET.Impeller
 #if NET5_0_OR_GREATER
 	[DebuggerDisplay("{DebuggerDisplay,nq}")]
 #endif
-    public readonly partial struct ImpellerPathBuilder : IEquatable<ImpellerPathBuilder>, IDisposable
+    public partial struct ImpellerPathBuilder : IEquatable<ImpellerPathBuilder>, IDisposable
     {
         public ImpellerPathBuilder(nint handle)
         {
             Handle = handle;
         }
 
-        public nint Handle { get; }
+        public nint Handle { get; private set; }
         public bool IsNull => Handle == 0;
         public static ImpellerPathBuilder Null => new ImpellerPathBuilder(0);
 
@@ -40,7 +40,11 @@ namespace Vertex.NET.Impeller
         public override int GetHashCode() => Handle.GetHashCode();
         /// <inheritdoc/>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void Dispose() => Impeller.PathBuilderReleaseNative(this);
+        public void Dispose()
+        {
+            Impeller.PathBuilderReleaseNative(this);
+            Handle = default;
+        }
 #if NET5_0_OR_GREATER
 		private string DebuggerDisplay => string.Format("ImpellerPathBuilder [0x{0}]", Handle.ToString("X"));
 #endif

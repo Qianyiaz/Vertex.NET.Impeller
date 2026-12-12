@@ -1,36 +1,41 @@
-﻿using Hexa.NET.GLFW;
+﻿using System.Runtime.InteropServices;
+using System.Runtime.Versioning;
+using Hexa.NET.GLFW;
 using Vertex.NET.Impeller;
 
 namespace RenderDemo.Core;
 
 /// <summary>
-/// GLFW-backed implementation of <see cref="IApplication"/> that renders using
-/// Impeller via either the Vulkan or the OpenGL ES backend.
+///     GLFW-backed implementation of <see cref="IApplication" /> that renders using
+///     Impeller via either the Vulkan or the OpenGL ES backend.
 /// </summary>
 /// <remarks>
-/// Lifecycle:
-/// <list type="number">
-/// <item><see cref="Initialize"/> creates the window and the graphics context.</item>
-/// <item><see cref="SetScene"/> provides the scene to render.</item>
-/// <item><see cref="Run"/> enters the render loop and cleans up on exit.</item>
-/// </list>
-/// Not thread-safe. All members must be called from the main thread.
+///     Lifecycle:
+///     <list type="number">
+///         <item><see cref="Initialize" /> creates the window and the graphics context.</item>
+///         <item><see cref="SetScene" /> provides the scene to render.</item>
+///         <item><see cref="Run" /> enters the render loop and cleans up on exit.</item>
+///     </list>
+///     Not thread-safe. All members must be called from the main thread.
 /// </remarks>
 public sealed class GlfwApplication : IApplication
 {
-    private bool _isVulkanSupported;
     private ImpellerContext _context;
+    private bool _isVulkanSupported;
     private SceneParameters _parameters = null!;
     private IScene? _scene;
     private ImpellerSurface _surface;
     private ImpellerVulkanSwapchain _swapChain;
-    private VkSurfaceKHR _surfaceKhr;
     private GLFWwindowPtr _window;
+    private nint _surfaceKhr;
 
     public unsafe bool Initialize(int width, int height, ReadOnlySpan<byte> title)
     {
         if (GLFW.Init() != GLFW.GLFW_TRUE)
             return false;
+
+        if (OperatingSystem.IsMacOS())
+            InitMacVulkanLoader();
 
         _isVulkanSupported = GLFW.VulkanSupported() == GLFW.GLFW_TRUE;
 
@@ -73,10 +78,7 @@ public sealed class GlfwApplication : IApplication
         if (_context.IsNull)
             return false;
 
-        if (_isVulkanSupported && !InitializeVulkanBackend())
-            return false;
-
-        return true;
+        return !_isVulkanSupported || InitializeVulkanBackend();
     }
 
     public unsafe bool Run()
@@ -110,23 +112,13 @@ public sealed class GlfwApplication : IApplication
 
         if (_isVulkanSupported)
         {
-            if (!_swapChain.IsNull)
-            {
-                _swapChain.Dispose();
-                _swapChain = default;
-            }
+            if (!_swapChain.IsNull) _swapChain.Dispose();
 
-            _swapChain = _context.VulkanSwapchainCreateNew(_surfaceKhr.Handle);
-            if (_swapChain.IsNull)
-                return;
+            _swapChain = _context.VulkanSwapchainCreateNew(_surfaceKhr);
         }
         else
         {
-            if (!_surface.IsNull)
-            {
-                _surface.Dispose();
-                _surface = default;
-            }
+            if (!_surface.IsNull) _surface.Dispose();
 
             _surface = _context.SurfaceCreateWrappedFboNew(
                 0u,
@@ -135,6 +127,29 @@ public sealed class GlfwApplication : IApplication
         }
 
         RenderFrame();
+    }
+
+    public unsafe void Dispose()
+    {
+        if (OperatingSystem.IsWindowsVersionAtLeast(10, 0, 17763) && !_window.IsNull)
+            WindowsThemeHelper.SystemThemeWatcher.UnWatch(GLFW.GetWin32Window(_window));
+
+        if (!_surface.IsNull)
+            _surface.Dispose();
+
+        if (!_swapChain.IsNull)
+            _swapChain.Dispose();
+
+        if (!_isVulkanSupported)
+            GLFW.MakeContextCurrent(default);
+
+        GLFW.SetFramebufferSizeCallback(_window, default(GLFWframebuffersizefun));
+        GLFW.DestroyWindow(_window);
+
+        if (!_context.IsNull)
+            _context.Dispose();
+
+        GLFW.Terminate();
     }
 
     private void RenderFrame()
@@ -170,31 +185,6 @@ public sealed class GlfwApplication : IApplication
         }
     }
 
-    public unsafe void Dispose()
-    {
-        if (OperatingSystem.IsWindowsVersionAtLeast(10, 0, 17763) && !_window.IsNull)
-            WindowsThemeHelper.SystemThemeWatcher.UnWatch(GLFW.GetWin32Window(_window));
-
-        if (!_surface.IsNull)
-            _surface.Dispose();
-
-
-        if (!_swapChain.IsNull)
-            _swapChain.Dispose();
-
-
-        if (!_isVulkanSupported)
-            GLFW.MakeContextCurrent(default);
-
-        GLFW.SetFramebufferSizeCallback(_window, default(GLFWframebuffersizefun));
-        GLFW.DestroyWindow(_window);
-
-        if (!_context.IsNull)
-            _context.Dispose();
-
-        GLFW.Terminate();
-    }
-
     private unsafe bool InitializeVulkanBackend()
     {
         ImpellerContextVulkanInfo vkInfo = default;
@@ -202,28 +192,31 @@ public sealed class GlfwApplication : IApplication
             return false;
 
         if (GLFW.GetPhysicalDevicePresentationSupport(
-                new VkInstance((nint)vkInfo.VkInstance),
-                new VkPhysicalDevice((nint)vkInfo.VkPhysicalDevice),
-                vkInfo.GraphicsQueueFamilyIndex) != GLFW.GLFW_TRUE)
-            return false;
+                vkInfo.VkInstance,
+                vkInfo.VkPhysicalDevice,
+                vkInfo.GraphicsQueueFamilyIndex) != GLFW.GLFW_TRUE) return false;
+        return GLFW.CreateWindowSurface(vkInfo.VkInstance, _window, null, ref _surfaceKhr) == 0; // VK_SUCCESS == 0
+    }
 
-        _surfaceKhr = default;
-        var result = new VkInstance((nint)vkInfo.VkInstance)
-            .CreateWindowSurface(_window, null, ref _surfaceKhr);
+    [SupportedOSPlatform("macos")]
+    private static void InitMacVulkanLoader()
+    {
+        // GLFW only dlopens libvulkan from the default search path, which excludes Homebrew's /opt/homebrew/lib.
+        foreach (var candidate in (ReadOnlySpan<string>)["/opt/homebrew/lib/libvulkan.1.dylib", "/usr/local/lib/libvulkan.1.dylib"])
+        {
+            if (!File.Exists(candidate))
+                continue;
 
-        if (result != 0) // VK_SUCCESS == 0
-            return false;
-
-        _swapChain = _context.VulkanSwapchainCreateNew(_surfaceKhr.Handle);
-        if (_swapChain.IsNull)
-            return false;
-
-        return true;
+            var loader = NativeLibrary.Load(candidate);
+            var getInstanceProcAddr = NativeLibrary.GetExport(loader, "vkGetInstanceProcAddr");
+            GLFW.InitVulkanLoader(getInstanceProcAddr);
+            return;
+        }
     }
 
     private static unsafe void* GlProcAddressCallback(byte* procName, void* _) =>
         GLFW.GetProcAddress(procName);
 
     private static unsafe void* VulkanProcCallback(void* vkInstance, byte* procName, void* _) =>
-        new VkInstance((nint)vkInstance).GetInstanceProcAddress(procName);
+        GLFW.GetInstanceProcAddress(vkInstance, procName);
 }
