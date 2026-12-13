@@ -159,6 +159,11 @@ IMPELLER_EXTERN_C_BEGIN
 IMPELLER_DEFINE_HANDLE(ImpellerContext);
 
 //------------------------------------------------------------------------------
+/// Options read when a context is created.
+///
+IMPELLER_DEFINE_HANDLE(ImpellerContextOptions);
+
+//------------------------------------------------------------------------------
 /// Display lists represent encoded rendering intent. These objects are
 /// immutable, reusable, thread-safe, and context-agnostic.
 ///
@@ -259,6 +264,27 @@ IMPELLER_DEFINE_HANDLE(ImpellerLineMetrics);
 /// Describes the metrics of glyphs in a paragraph line.
 ///
 IMPELLER_DEFINE_HANDLE(ImpellerGlyphInfo);
+
+//------------------------------------------------------------------------------
+/// A font face loaded from font data, for drawing glyphs that the caller has
+/// already shaped and positioned.
+///
+/// Typefaces are immutable and thread-safe.
+///
+/// @see      `ImpellerGlyphRun`
+///
+IMPELLER_DEFINE_HANDLE(ImpellerTypeface);
+
+//------------------------------------------------------------------------------
+/// An immutable run of positioned glyphs of one typeface at one size.
+///
+/// Glyph runs are drawn through the glyph atlas, like the glyphs of
+/// paragraphs. Building one is more expensive than drawing it, so runs that
+/// are drawn repeatedly should be kept.
+///
+/// @see      `ImpellerDisplayListBuilderDrawGlyphRun`
+///
+IMPELLER_DEFINE_HANDLE(ImpellerGlyphRun);
 
 //------------------------------------------------------------------------------
 /// Represents a two-dimensional path that is immutable and graphics context
@@ -467,6 +493,18 @@ typedef enum ImpellerFontStyle {
   kImpellerFontStyleItalic,
 } ImpellerFontStyle;
 
+typedef enum ImpellerFontEdging {
+  kImpellerFontEdgingAntiAlias,
+  kImpellerFontEdgingAlias,
+} ImpellerFontEdging;
+
+typedef enum ImpellerFontHinting {
+  kImpellerFontHintingNone,
+  kImpellerFontHintingSlight,
+  kImpellerFontHintingNormal,
+  kImpellerFontHintingFull,
+} ImpellerFontHinting;
+
 typedef enum ImpellerTextAlignment {
   kImpellerTextAlignmentLeft,
   kImpellerTextAlignmentRight,
@@ -629,6 +667,20 @@ typedef struct ImpellerMapping {
   ImpellerCallback IMPELLER_NULLABLE on_release;
 } ImpellerMapping;
 
+//------------------------------------------------------------------------------
+/// How the glyphs of a glyph run are rasterized. A zero-initialized struct
+/// selects anti-aliased edging without hinting, emboldening or skew.
+///
+typedef struct ImpellerGlyphRunOptions {
+  /// The horizontal skew applied to the glyphs, as for synthetic oblique
+  /// styles. Negative values lean the glyphs to the right.
+  float skew_x;
+  ImpellerFontEdging edging;
+  ImpellerFontHinting hinting;
+  /// Whether the glyph outlines are thickened, as for synthetic bold styles.
+  bool embolden;
+} ImpellerGlyphRunOptions;
+
 typedef struct ImpellerContextVulkanSettings {
   void* IMPELLER_NULLABLE user_data;
   ImpellerVulkanProcAddressCallback IMPELLER_NONNULL proc_address_callback;
@@ -680,6 +732,64 @@ typedef struct ImpellerTextDecoration {
 ///
 IMPELLER_EXPORT
 uint32_t ImpellerGetVersion();
+
+//------------------------------------------------------------------------------
+// Context Options
+//------------------------------------------------------------------------------
+
+//------------------------------------------------------------------------------
+/// @brief      Create context options with every option off.
+///
+/// @return     The context options.
+///
+IMPELLER_EXPORT IMPELLER_NODISCARD ImpellerContextOptions IMPELLER_NULLABLE
+ImpellerContextOptionsNew();
+
+//------------------------------------------------------------------------------
+/// @brief      Retain a strong reference to the object. The object can be NULL
+///             in which case this method is a no-op.
+///
+/// @param[in]  options  The context options.
+///
+IMPELLER_EXPORT
+void ImpellerContextOptionsRetain(
+    ImpellerContextOptions IMPELLER_NULLABLE options);
+
+//------------------------------------------------------------------------------
+/// @brief      Release a previously retained reference to the object. The
+///             object can be NULL in which case this method is a no-op.
+///
+/// @param[in]  options  The context options.
+///
+IMPELLER_EXPORT
+void ImpellerContextOptionsRelease(
+    ImpellerContextOptions IMPELLER_NULLABLE options);
+
+//------------------------------------------------------------------------------
+/// @brief      Set whether rectangles, rounded rectangles, ovals and circles
+///             are drawn with signed distance fields.
+///
+/// @param[in]  options   The context options.
+/// @param[in]  use_sdfs  Whether to use signed distance fields.
+///
+IMPELLER_EXPORT
+void ImpellerContextOptionsSetUseSDFs(ImpellerContextOptions IMPELLER_NONNULL
+                                          options,
+                                      bool use_sdfs);
+
+//------------------------------------------------------------------------------
+/// @brief      Set whether framebuffers wrapped with
+///             `ImpellerSurfaceCreateWrappedFBONew` have a top-left origin,
+///             as with ANGLE's `EGL_SURFACE_ORIENTATION_INVERT_Y_ANGLE`.
+///             OpenGL (ES) only.
+///
+/// @param[in]  options   The context options.
+/// @param[in]  top_left  Whether wrapped framebuffers have a top-left origin.
+///
+IMPELLER_EXPORT
+void ImpellerContextOptionsSetTopLeftDefaultFramebufferOrigin(
+    ImpellerContextOptions IMPELLER_NONNULL options,
+    bool top_left);
 
 //------------------------------------------------------------------------------
 // Context
@@ -740,6 +850,59 @@ IMPELLER_EXPORT IMPELLER_NODISCARD ImpellerContext IMPELLER_NULLABLE
 ImpellerContextCreateVulkanNew(
     uint32_t version,
     const ImpellerContextVulkanSettings* IMPELLER_NONNULL settings);
+
+//------------------------------------------------------------------------------
+/// @brief      Create an OpenGL(ES) Impeller context with options.
+///
+/// @see        `ImpellerContextCreateOpenGLESNew`
+///
+/// @param[in]  version  The version of the Impeller standalone API.
+/// @param[in]  gl_proc_address_callback
+///                      The gl proc address callback.
+/// @param[in]  gl_proc_address_callback_user_data
+///                      The gl proc address callback user data baton.
+/// @param[in]  options  The context options. NULL selects the defaults.
+///
+/// @return     The context or NULL if one cannot be created.
+///
+IMPELLER_EXPORT IMPELLER_NODISCARD ImpellerContext IMPELLER_NULLABLE
+ImpellerContextCreateOpenGLESWithOptionsNew(
+    uint32_t version,
+    ImpellerProcAddressCallback IMPELLER_NONNULL gl_proc_address_callback,
+    void* IMPELLER_NULLABLE gl_proc_address_callback_user_data,
+    ImpellerContextOptions IMPELLER_NULLABLE options);
+
+//------------------------------------------------------------------------------
+/// @brief      Create a Metal context with options.
+///
+/// @see        `ImpellerContextCreateMetalNew`
+///
+/// @param[in]  version  The version specified in the IMPELLER_VERSION macro.
+/// @param[in]  options  The context options. NULL selects the defaults.
+///
+/// @return     The Metal context or NULL if one cannot be created.
+///
+IMPELLER_EXPORT IMPELLER_NODISCARD ImpellerContext IMPELLER_NULLABLE
+ImpellerContextCreateMetalWithOptionsNew(
+    uint32_t version,
+    ImpellerContextOptions IMPELLER_NULLABLE options);
+
+//------------------------------------------------------------------------------
+/// @brief      Create a Vulkan context with options.
+///
+/// @see        `ImpellerContextCreateVulkanNew`
+///
+/// @param[in]  version   The version specified in the IMPELLER_VERSION macro.
+/// @param[in]  settings  The Vulkan settings.
+/// @param[in]  options   The context options. NULL selects the defaults.
+///
+/// @return     The Vulkan context or NULL if one cannot be created.
+///
+IMPELLER_EXPORT IMPELLER_NODISCARD ImpellerContext IMPELLER_NULLABLE
+ImpellerContextCreateVulkanWithOptionsNew(
+    uint32_t version,
+    const ImpellerContextVulkanSettings* IMPELLER_NONNULL settings,
+    ImpellerContextOptions IMPELLER_NULLABLE options);
 
 //------------------------------------------------------------------------------
 /// @brief      Retain a strong reference to the object. The object can be NULL
@@ -2261,6 +2424,26 @@ void ImpellerDisplayListBuilderDrawParagraph(
     const ImpellerPoint* IMPELLER_NONNULL point);
 
 //------------------------------------------------------------------------------
+/// @brief      Draw a glyph run with its origin at the specified point.
+///
+///             The glyphs are drawn through the glyph atlas when the paint is
+///             a solid color fill. Paints with a color source, and strokes
+///             wider than 4, draw the outlines of the glyphs instead, except
+///             for color glyphs such as emoji.
+///
+/// @param[in]  builder    The builder.
+/// @param[in]  glyph_run  The glyph run.
+/// @param[in]  point      The point that the glyph positions are relative to.
+/// @param[in]  paint      The paint.
+///
+IMPELLER_EXPORT
+void ImpellerDisplayListBuilderDrawGlyphRun(
+    ImpellerDisplayListBuilder IMPELLER_NONNULL builder,
+    ImpellerGlyphRun IMPELLER_NONNULL glyph_run,
+    const ImpellerPoint* IMPELLER_NONNULL point,
+    ImpellerPaint IMPELLER_NONNULL paint);
+
+//------------------------------------------------------------------------------
 /// @brief      Draw a shadow for a Path given a material elevation. If the
 ///             occluding object is not opaque, additional hints (via the
 ///             `occluder_is_transparent` argument) must be provided to render
@@ -2402,6 +2585,105 @@ bool ImpellerTypographyContextRegisterFont(
     const ImpellerMapping* IMPELLER_NONNULL contents,
     void* IMPELLER_NULLABLE contents_on_release_user_data,
     const char* IMPELLER_NULLABLE family_name_alias);
+
+//------------------------------------------------------------------------------
+// Typefaces
+//------------------------------------------------------------------------------
+
+//------------------------------------------------------------------------------
+/// @brief      Create a typeface from font data (TrueType, OpenType, or a
+///             collection of them).
+///
+///             If the mapping has a release callback, the typeface reads the
+///             contents in place and calls it once they are no longer needed,
+///             which may be immediately if creation fails. Without one, the
+///             contents are copied.
+///
+/// @param[in]  contents                       The font data.
+/// @param[in]  contents_on_release_user_data  The user data baton to be passed
+///                                            to the contents release callback.
+/// @param[in]  face_index                     The index of the face in a font
+///                                            collection, or 0.
+///
+/// @return     The typeface if the font data could be read, NULL otherwise.
+///
+IMPELLER_EXPORT IMPELLER_NODISCARD ImpellerTypeface IMPELLER_NULLABLE
+ImpellerTypefaceNew(const ImpellerMapping* IMPELLER_NONNULL contents,
+                    void* IMPELLER_NULLABLE contents_on_release_user_data,
+                    uint32_t face_index);
+
+//------------------------------------------------------------------------------
+/// @brief      Retain a strong reference to the object. The object can be NULL
+///             in which case this method is a no-op.
+///
+/// @param[in]  typeface  The typeface.
+///
+IMPELLER_EXPORT
+void ImpellerTypefaceRetain(ImpellerTypeface IMPELLER_NULLABLE typeface);
+
+//------------------------------------------------------------------------------
+/// @brief      Release a previously retained reference to the object. The
+///             object can be NULL in which case this method is a no-op.
+///
+/// @param[in]  typeface  The typeface.
+///
+IMPELLER_EXPORT
+void ImpellerTypefaceRelease(ImpellerTypeface IMPELLER_NULLABLE typeface);
+
+//------------------------------------------------------------------------------
+// Glyph Runs
+//------------------------------------------------------------------------------
+
+//------------------------------------------------------------------------------
+/// @brief      Create a run of positioned glyphs.
+///
+/// @param[in]  typeface     The typeface the glyph indices refer to.
+/// @param[in]  size         The font size.
+/// @param[in]  options      How the glyphs are rasterized, or NULL for the
+///                          defaults of a zero-initialized struct.
+/// @param[in]  glyph_count  The number of glyphs. Must be greater than 0.
+/// @param[in]  glyphs       The glyph indices.
+/// @param[in]  positions    The baseline origin of each glyph, relative to
+///                          the point the run is drawn at.
+///
+/// @return     The glyph run, or NULL if it could not be created.
+///
+IMPELLER_EXPORT IMPELLER_NODISCARD ImpellerGlyphRun IMPELLER_NULLABLE
+ImpellerGlyphRunNew(ImpellerTypeface IMPELLER_NONNULL typeface,
+                    float size,
+                    const ImpellerGlyphRunOptions* IMPELLER_NULLABLE options,
+                    uint32_t glyph_count,
+                    const uint16_t* IMPELLER_NONNULL glyphs,
+                    const ImpellerPoint* IMPELLER_NONNULL positions);
+
+//------------------------------------------------------------------------------
+/// @brief      Retain a strong reference to the object. The object can be NULL
+///             in which case this method is a no-op.
+///
+/// @param[in]  glyph_run  The glyph run.
+///
+IMPELLER_EXPORT
+void ImpellerGlyphRunRetain(ImpellerGlyphRun IMPELLER_NULLABLE glyph_run);
+
+//------------------------------------------------------------------------------
+/// @brief      Release a previously retained reference to the object. The
+///             object can be NULL in which case this method is a no-op.
+///
+/// @param[in]  glyph_run  The glyph run.
+///
+IMPELLER_EXPORT
+void ImpellerGlyphRunRelease(ImpellerGlyphRun IMPELLER_NULLABLE glyph_run);
+
+//------------------------------------------------------------------------------
+/// @brief      Get the bounds of the glyphs of a run, relative to the point
+///             the run is drawn at. The bounds are conservative.
+///
+/// @param[in]  glyph_run    The glyph run.
+/// @param[out] out_bounds   The bounds.
+///
+IMPELLER_EXPORT
+void ImpellerGlyphRunGetBounds(ImpellerGlyphRun IMPELLER_NONNULL glyph_run,
+                               ImpellerRect* IMPELLER_NONNULL out_bounds);
 
 //------------------------------------------------------------------------------
 // Paragraph Style

@@ -457,6 +457,21 @@ namespace Vertex.NET.Impeller
             }
         }
 
+        public static void Retain(this ImpellerContextOptions options)
+        {
+            Impeller.ContextOptionsRetainNative(options);
+        }
+
+        public static void SetUseSdFs(this ImpellerContextOptions options, bool useSdfs)
+        {
+            Impeller.ContextOptionsSetUseSDFsNative(options, useSdfs ? (byte)1 : (byte)0);
+        }
+
+        public static void SetTopLeftDefaultFramebufferOrigin(this ImpellerContextOptions options, bool topLeft)
+        {
+            Impeller.ContextOptionsSetTopLeftDefaultFramebufferOriginNative(options, topLeft ? (byte)1 : (byte)0);
+        }
+
         public static void Retain(this ImpellerDisplayList displayList)
         {
             Impeller.DisplayListRetainNative(displayList);
@@ -968,6 +983,37 @@ namespace Vertex.NET.Impeller
             fixed (ImpellerPoint* ppoint = &point)
             {
                 Impeller.DisplayListBuilderDrawParagraphNative(builder, paragraph, (ImpellerPoint*)ppoint);
+            }
+        }
+
+        /// <summary>
+        /// ------------------------------------------------------------------------------<br/>
+        /// <br/>
+        /// The glyphs are drawn through the glyph atlas when the paint is<br/>
+        /// a solid color fill. Paints with a color source, and strokes<br/>
+        /// wider than 4, draw the outlines of the glyphs instead, except<br/>
+        /// for color glyphs such as emoji.<br/>
+        /// <br/>
+        /// </summary>
+        public static void DrawGlyphRun(this ImpellerDisplayListBuilder builder, ImpellerGlyphRun glyphRun, ImpellerPointPtr point, ImpellerPaint paint)
+        {
+            Impeller.DisplayListBuilderDrawGlyphRunNative(builder, glyphRun, (ImpellerPoint*)point, paint);
+        }
+
+        /// <summary>
+        /// ------------------------------------------------------------------------------<br/>
+        /// <br/>
+        /// The glyphs are drawn through the glyph atlas when the paint is<br/>
+        /// a solid color fill. Paints with a color source, and strokes<br/>
+        /// wider than 4, draw the outlines of the glyphs instead, except<br/>
+        /// for color glyphs such as emoji.<br/>
+        /// <br/>
+        /// </summary>
+        public static void DrawGlyphRun(this ImpellerDisplayListBuilder builder, ImpellerGlyphRun glyphRun, in ImpellerPoint point, ImpellerPaint paint)
+        {
+            fixed (ImpellerPoint* ppoint = &point)
+            {
+                Impeller.DisplayListBuilderDrawGlyphRunNative(builder, glyphRun, (ImpellerPoint*)ppoint, paint);
             }
         }
 
@@ -2290,32 +2336,123 @@ namespace Vertex.NET.Impeller
             return ret;
         }
 
+        public static void Retain(this ImpellerTypeface typeface)
+        {
+            Impeller.TypefaceRetainNative(typeface);
+        }
+
+        public static ImpellerGlyphRun GlyphRunNew(this ImpellerTypeface typeface, float size, ImpellerGlyphRunOptionsPtr options, uint glyphCount, ushort* glyphs, ImpellerPointPtr positions)
+        {
+            ImpellerGlyphRun ret = Impeller.GlyphRunNewNative(typeface, size, (ImpellerGlyphRunOptions*)options, glyphCount, glyphs, (ImpellerPoint*)positions);
+            return ret;
+        }
+
+        public static ImpellerGlyphRun GlyphRunNew(this ImpellerTypeface typeface, float size, in ImpellerGlyphRunOptions options, uint glyphCount, ushort* glyphs, ImpellerPointPtr positions)
+        {
+            fixed (ImpellerGlyphRunOptions* poptions = &options)
+            {
+                ImpellerGlyphRun ret = Impeller.GlyphRunNewNative(typeface, size, (ImpellerGlyphRunOptions*)poptions, glyphCount, glyphs, (ImpellerPoint*)positions);
+                return ret;
+            }
+        }
+
+        public static ImpellerGlyphRun GlyphRunNew(this ImpellerTypeface typeface, float size, ImpellerGlyphRunOptionsPtr options, uint glyphCount, in ushort glyphs, ImpellerPointPtr positions)
+        {
+            fixed (ushort* pglyphs = &glyphs)
+            {
+                ImpellerGlyphRun ret = Impeller.GlyphRunNewNative(typeface, size, (ImpellerGlyphRunOptions*)options, glyphCount, (ushort*)pglyphs, (ImpellerPoint*)positions);
+                return ret;
+            }
+        }
+
+        public static ImpellerGlyphRun GlyphRunNew(this ImpellerTypeface typeface, float size, in ImpellerGlyphRunOptions options, uint glyphCount, in ushort glyphs, ImpellerPointPtr positions)
+        {
+            fixed (ImpellerGlyphRunOptions* poptions = &options)
+            {
+                fixed (ushort* pglyphs = &glyphs)
+                {
+                    ImpellerGlyphRun ret = Impeller.GlyphRunNewNative(typeface, size, (ImpellerGlyphRunOptions*)poptions, glyphCount, (ushort*)pglyphs, (ImpellerPoint*)positions);
+                    return ret;
+                }
+            }
+        }
+
+        public static ImpellerGlyphRun GlyphRunNew(this ImpellerTypeface typeface, float size, ImpellerGlyphRunOptionsPtr options, uint glyphCount, ushort* glyphs, in ImpellerPoint positions)
+        {
+            fixed (ImpellerPoint* ppositions = &positions)
+            {
+                ImpellerGlyphRun ret = Impeller.GlyphRunNewNative(typeface, size, (ImpellerGlyphRunOptions*)options, glyphCount, glyphs, (ImpellerPoint*)ppositions);
+                return ret;
+            }
+        }
+
+        public static ImpellerGlyphRun GlyphRunNew(this ImpellerTypeface typeface, float size, in ImpellerGlyphRunOptions options, uint glyphCount, ushort* glyphs, in ImpellerPoint positions)
+        {
+            fixed (ImpellerGlyphRunOptions* poptions = &options)
+            {
+                fixed (ImpellerPoint* ppositions = &positions)
+                {
+                    ImpellerGlyphRun ret = Impeller.GlyphRunNewNative(typeface, size, (ImpellerGlyphRunOptions*)poptions, glyphCount, glyphs, (ImpellerPoint*)ppositions);
+                    return ret;
+                }
+            }
+        }
+
+        public static ImpellerGlyphRun GlyphRunNew(this ImpellerTypeface typeface, float size, ImpellerGlyphRunOptionsPtr options, uint glyphCount, in ushort glyphs, in ImpellerPoint positions)
+        {
+            fixed (ushort* pglyphs = &glyphs)
+            {
+                fixed (ImpellerPoint* ppositions = &positions)
+                {
+                    ImpellerGlyphRun ret = Impeller.GlyphRunNewNative(typeface, size, (ImpellerGlyphRunOptions*)options, glyphCount, (ushort*)pglyphs, (ImpellerPoint*)ppositions);
+                    return ret;
+                }
+            }
+        }
+
+        public static ImpellerGlyphRun GlyphRunNew(this ImpellerTypeface typeface, float size, in ImpellerGlyphRunOptions options, uint glyphCount, in ushort glyphs, in ImpellerPoint positions)
+        {
+            fixed (ImpellerGlyphRunOptions* poptions = &options)
+            {
+                fixed (ushort* pglyphs = &glyphs)
+                {
+                    fixed (ImpellerPoint* ppositions = &positions)
+                    {
+                        ImpellerGlyphRun ret = Impeller.GlyphRunNewNative(typeface, size, (ImpellerGlyphRunOptions*)poptions, glyphCount, (ushort*)pglyphs, (ImpellerPoint*)ppositions);
+                        return ret;
+                    }
+                }
+            }
+        }
+
+        public static void Retain(this ImpellerGlyphRun glyphRun)
+        {
+            Impeller.GlyphRunRetainNative(glyphRun);
+        }
+
+        public static void GetBounds(this ImpellerGlyphRun glyphRun, ImpellerRectPtr outBounds)
+        {
+            Impeller.GlyphRunGetBoundsNative(glyphRun, (ImpellerRect*)outBounds);
+        }
+
+        public static void GetBounds(this ImpellerGlyphRun glyphRun, ref ImpellerRect outBounds)
+        {
+            fixed (ImpellerRect* poutBounds = &outBounds)
+            {
+                Impeller.GlyphRunGetBoundsNative(glyphRun, (ImpellerRect*)poutBounds);
+            }
+        }
+
         public static void Retain(this ImpellerPath path)
         {
             Impeller.PathRetainNative(path);
         }
 
-        /// <summary>
-        /// ------------------------------------------------------------------------------<br/>
-        /// <br/>
-        /// The bounds are conservative. That is, they may be larger than<br/>
-        /// the actual shape of the path and could include the control<br/>
-        /// points and isolated calls to move the cursor.<br/>
-        /// <br/>
-        /// </summary>
         public static void GetBounds(this ImpellerPath path, ImpellerRectPtr outBounds)
         {
             Impeller.PathGetBoundsNative(path, (ImpellerRect*)outBounds);
         }
 
-        /// <summary>
-        /// ------------------------------------------------------------------------------<br/>
-        /// <br/>
-        /// The bounds are conservative. That is, they may be larger than<br/>
-        /// the actual shape of the path and could include the control<br/>
-        /// points and isolated calls to move the cursor.<br/>
-        /// <br/>
-        /// </summary>
         public static void GetBounds(this ImpellerPath path, ref ImpellerRect outBounds)
         {
             fixed (ImpellerRect* poutBounds = &outBounds)

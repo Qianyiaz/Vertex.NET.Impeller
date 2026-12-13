@@ -54,6 +54,51 @@ namespace Vertex.NET.Impeller
             return ret;
         }
 
+        [LibraryImport(LibName, EntryPoint = "ImpellerContextOptionsNew")]
+        [UnmanagedCallConv(CallConvs = new Type[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+        internal static partial ImpellerContextOptions ContextOptionsNewNative();
+        public static ImpellerContextOptions ContextOptionsNew()
+        {
+            ImpellerContextOptions ret = ContextOptionsNewNative();
+            return ret;
+        }
+
+        [LibraryImport(LibName, EntryPoint = "ImpellerContextOptionsRetain")]
+        [UnmanagedCallConv(CallConvs = new Type[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+        [SuppressGCTransition]
+        internal static partial void ContextOptionsRetainNative(ImpellerContextOptions options);
+        public static void ContextOptionsRetain(ImpellerContextOptions options)
+        {
+            ContextOptionsRetainNative(options);
+        }
+
+        [LibraryImport(LibName, EntryPoint = "ImpellerContextOptionsRelease")]
+        [UnmanagedCallConv(CallConvs = new Type[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+        [SuppressGCTransition]
+        internal static partial void ContextOptionsReleaseNative(ImpellerContextOptions options);
+        public static void ContextOptionsRelease(ImpellerContextOptions options)
+        {
+            ContextOptionsReleaseNative(options);
+        }
+
+        [LibraryImport(LibName, EntryPoint = "ImpellerContextOptionsSetUseSDFs")]
+        [UnmanagedCallConv(CallConvs = new Type[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+        [SuppressGCTransition]
+        internal static partial void ContextOptionsSetUseSDFsNative(ImpellerContextOptions options, byte useSdfs);
+        public static void ContextOptionsSetUseSDFs(ImpellerContextOptions options, bool useSdfs)
+        {
+            ContextOptionsSetUseSDFsNative(options, useSdfs ? (byte)1 : (byte)0);
+        }
+
+        [LibraryImport(LibName, EntryPoint = "ImpellerContextOptionsSetTopLeftDefaultFramebufferOrigin")]
+        [UnmanagedCallConv(CallConvs = new Type[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+        [SuppressGCTransition]
+        internal static partial void ContextOptionsSetTopLeftDefaultFramebufferOriginNative(ImpellerContextOptions options, byte topLeft);
+        public static void ContextOptionsSetTopLeftDefaultFramebufferOrigin(ImpellerContextOptions options, bool topLeft)
+        {
+            ContextOptionsSetTopLeftDefaultFramebufferOriginNative(options, topLeft ? (byte)1 : (byte)0);
+        }
+
         [LibraryImport(LibName, EntryPoint = "ImpellerContextCreateOpenGLESNew")]
         [UnmanagedCallConv(CallConvs = new Type[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
         internal static partial ImpellerContext ContextCreateOpenGLESNewNative(uint version, delegate*<byte*, void*, void*> glProcAddressCallback, void* glProcAddressCallbackUserData);
@@ -104,6 +149,60 @@ namespace Vertex.NET.Impeller
             fixed (ImpellerContextVulkanSettings* psettings = &settings)
             {
                 ImpellerContext ret = ContextCreateVulkanNewNative(version, (ImpellerContextVulkanSettings*)psettings);
+                return ret;
+            }
+        }
+
+        [LibraryImport(LibName, EntryPoint = "ImpellerContextCreateOpenGLESWithOptionsNew")]
+        [UnmanagedCallConv(CallConvs = new Type[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+        internal static partial ImpellerContext ContextCreateOpenGLESWithOptionsNewNative(uint version, delegate*<byte*, void*, void*> glProcAddressCallback, void* glProcAddressCallbackUserData, ImpellerContextOptions options);
+        public static ImpellerContext ContextCreateOpenGLESWithOptionsNew(uint version, delegate*<byte*, void*, void*> glProcAddressCallback, void* glProcAddressCallbackUserData, ImpellerContextOptions options)
+        {
+            ImpellerContext ret = ContextCreateOpenGLESWithOptionsNewNative(version, glProcAddressCallback, glProcAddressCallbackUserData, options);
+            return ret;
+        }
+
+        public static ImpellerContext ContextCreateOpenGLESWithOptionsNew(uint version, ImpellerProcAddressCallback glProcAddressCallback, void* glProcAddressCallbackUserData, ImpellerContextOptions options)
+        {
+            ImpellerContext ret = ContextCreateOpenGLESWithOptionsNewNative(version, (delegate*<byte*, void*, void*> )Utils.GetFunctionPointerForDelegate(glProcAddressCallback), glProcAddressCallbackUserData, options);
+            return ret;
+        }
+
+        public static ImpellerContext ContextCreateOpenGLESWithOptionsNew(uint version, delegate*<byte*, void*, void*> glProcAddressCallback, nint glProcAddressCallbackUserData, ImpellerContextOptions options)
+        {
+            ImpellerContext ret = ContextCreateOpenGLESWithOptionsNewNative(version, glProcAddressCallback, (void*)glProcAddressCallbackUserData, options);
+            return ret;
+        }
+
+        public static ImpellerContext ContextCreateOpenGLESWithOptionsNew(uint version, ImpellerProcAddressCallback glProcAddressCallback, nint glProcAddressCallbackUserData, ImpellerContextOptions options)
+        {
+            ImpellerContext ret = ContextCreateOpenGLESWithOptionsNewNative(version, (delegate*<byte*, void*, void*> )Utils.GetFunctionPointerForDelegate(glProcAddressCallback), (void*)glProcAddressCallbackUserData, options);
+            return ret;
+        }
+
+        [LibraryImport(LibName, EntryPoint = "ImpellerContextCreateMetalWithOptionsNew")]
+        [UnmanagedCallConv(CallConvs = new Type[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+        internal static partial ImpellerContext ContextCreateMetalWithOptionsNewNative(uint version, ImpellerContextOptions options);
+        public static ImpellerContext ContextCreateMetalWithOptionsNew(uint version, ImpellerContextOptions options)
+        {
+            ImpellerContext ret = ContextCreateMetalWithOptionsNewNative(version, options);
+            return ret;
+        }
+
+        [LibraryImport(LibName, EntryPoint = "ImpellerContextCreateVulkanWithOptionsNew")]
+        [UnmanagedCallConv(CallConvs = new Type[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+        internal static partial ImpellerContext ContextCreateVulkanWithOptionsNewNative(uint version, ImpellerContextVulkanSettings* settings, ImpellerContextOptions options);
+        public static ImpellerContext ContextCreateVulkanWithOptionsNew(uint version, ImpellerContextVulkanSettingsPtr settings, ImpellerContextOptions options)
+        {
+            ImpellerContext ret = ContextCreateVulkanWithOptionsNewNative(version, (ImpellerContextVulkanSettings*)settings, options);
+            return ret;
+        }
+
+        public static ImpellerContext ContextCreateVulkanWithOptionsNew(uint version, in ImpellerContextVulkanSettings settings, ImpellerContextOptions options)
+        {
+            fixed (ImpellerContextVulkanSettings* psettings = &settings)
+            {
+                ImpellerContext ret = ContextCreateVulkanWithOptionsNewNative(version, (ImpellerContextVulkanSettings*)psettings, options);
                 return ret;
             }
         }
@@ -3139,113 +3238,6 @@ namespace Vertex.NET.Impeller
         {
             uint ret = DisplayListBuilderGetSaveCountNative(builder);
             return ret;
-        }
-
-        [LibraryImport(LibName, EntryPoint = "ImpellerDisplayListBuilderRestoreToCount")]
-        [UnmanagedCallConv(CallConvs = new Type[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
-        internal static partial void DisplayListBuilderRestoreToCountNative(ImpellerDisplayListBuilder builder, uint count);
-        public static void DisplayListBuilderRestoreToCount(ImpellerDisplayListBuilder builder, uint count)
-        {
-            DisplayListBuilderRestoreToCountNative(builder, count);
-        }
-
-        [LibraryImport(LibName, EntryPoint = "ImpellerDisplayListBuilderClipRect")]
-        [UnmanagedCallConv(CallConvs = new Type[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
-        internal static partial void DisplayListBuilderClipRectNative(ImpellerDisplayListBuilder builder, ImpellerRect* rect, ImpellerClipOperation op);
-        public static void DisplayListBuilderClipRect(ImpellerDisplayListBuilder builder, ImpellerRectPtr rect, ImpellerClipOperation op)
-        {
-            DisplayListBuilderClipRectNative(builder, (ImpellerRect*)rect, op);
-        }
-
-        public static void DisplayListBuilderClipRect(ImpellerDisplayListBuilder builder, in ImpellerRect rect, ImpellerClipOperation op)
-        {
-            fixed (ImpellerRect* prect = &rect)
-            {
-                DisplayListBuilderClipRectNative(builder, (ImpellerRect*)prect, op);
-            }
-        }
-
-        [LibraryImport(LibName, EntryPoint = "ImpellerDisplayListBuilderClipOval")]
-        [UnmanagedCallConv(CallConvs = new Type[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
-        internal static partial void DisplayListBuilderClipOvalNative(ImpellerDisplayListBuilder builder, ImpellerRect* ovalBounds, ImpellerClipOperation op);
-        public static void DisplayListBuilderClipOval(ImpellerDisplayListBuilder builder, ImpellerRectPtr ovalBounds, ImpellerClipOperation op)
-        {
-            DisplayListBuilderClipOvalNative(builder, (ImpellerRect*)ovalBounds, op);
-        }
-
-        public static void DisplayListBuilderClipOval(ImpellerDisplayListBuilder builder, in ImpellerRect ovalBounds, ImpellerClipOperation op)
-        {
-            fixed (ImpellerRect* povalBounds = &ovalBounds)
-            {
-                DisplayListBuilderClipOvalNative(builder, (ImpellerRect*)povalBounds, op);
-            }
-        }
-
-        [LibraryImport(LibName, EntryPoint = "ImpellerDisplayListBuilderClipRoundedRect")]
-        [UnmanagedCallConv(CallConvs = new Type[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
-        internal static partial void DisplayListBuilderClipRoundedRectNative(ImpellerDisplayListBuilder builder, ImpellerRect* rect, ImpellerRoundingRadii* radii, ImpellerClipOperation op);
-        public static void DisplayListBuilderClipRoundedRect(ImpellerDisplayListBuilder builder, ImpellerRectPtr rect, ImpellerRoundingRadiiPtr radii, ImpellerClipOperation op)
-        {
-            DisplayListBuilderClipRoundedRectNative(builder, (ImpellerRect*)rect, (ImpellerRoundingRadii*)radii, op);
-        }
-
-        public static void DisplayListBuilderClipRoundedRect(ImpellerDisplayListBuilder builder, in ImpellerRect rect, ImpellerRoundingRadiiPtr radii, ImpellerClipOperation op)
-        {
-            fixed (ImpellerRect* prect = &rect)
-            {
-                DisplayListBuilderClipRoundedRectNative(builder, (ImpellerRect*)prect, (ImpellerRoundingRadii*)radii, op);
-            }
-        }
-
-        public static void DisplayListBuilderClipRoundedRect(ImpellerDisplayListBuilder builder, ImpellerRectPtr rect, in ImpellerRoundingRadii radii, ImpellerClipOperation op)
-        {
-            fixed (ImpellerRoundingRadii* pradii = &radii)
-            {
-                DisplayListBuilderClipRoundedRectNative(builder, (ImpellerRect*)rect, (ImpellerRoundingRadii*)pradii, op);
-            }
-        }
-
-        public static void DisplayListBuilderClipRoundedRect(ImpellerDisplayListBuilder builder, in ImpellerRect rect, in ImpellerRoundingRadii radii, ImpellerClipOperation op)
-        {
-            fixed (ImpellerRect* prect = &rect)
-            {
-                fixed (ImpellerRoundingRadii* pradii = &radii)
-                {
-                    DisplayListBuilderClipRoundedRectNative(builder, (ImpellerRect*)prect, (ImpellerRoundingRadii*)pradii, op);
-                }
-            }
-        }
-
-        [LibraryImport(LibName, EntryPoint = "ImpellerDisplayListBuilderClipPath")]
-        [UnmanagedCallConv(CallConvs = new Type[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
-        internal static partial void DisplayListBuilderClipPathNative(ImpellerDisplayListBuilder builder, ImpellerPath path, ImpellerClipOperation op);
-        public static void DisplayListBuilderClipPath(ImpellerDisplayListBuilder builder, ImpellerPath path, ImpellerClipOperation op)
-        {
-            DisplayListBuilderClipPathNative(builder, path, op);
-        }
-
-        [LibraryImport(LibName, EntryPoint = "ImpellerDisplayListBuilderDrawPaint")]
-        [UnmanagedCallConv(CallConvs = new Type[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
-        internal static partial void DisplayListBuilderDrawPaintNative(ImpellerDisplayListBuilder builder, ImpellerPaint paint);
-        public static void DisplayListBuilderDrawPaint(ImpellerDisplayListBuilder builder, ImpellerPaint paint)
-        {
-            DisplayListBuilderDrawPaintNative(builder, paint);
-        }
-
-        [LibraryImport(LibName, EntryPoint = "ImpellerDisplayListBuilderDrawLine")]
-        [UnmanagedCallConv(CallConvs = new Type[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
-        internal static partial void DisplayListBuilderDrawLineNative(ImpellerDisplayListBuilder builder, ImpellerPoint* from, ImpellerPoint* to, ImpellerPaint paint);
-        public static void DisplayListBuilderDrawLine(ImpellerDisplayListBuilder builder, ImpellerPointPtr from, ImpellerPointPtr to, ImpellerPaint paint)
-        {
-            DisplayListBuilderDrawLineNative(builder, (ImpellerPoint*)from, (ImpellerPoint*)to, paint);
-        }
-
-        public static void DisplayListBuilderDrawLine(ImpellerDisplayListBuilder builder, in ImpellerPoint from, ImpellerPointPtr to, ImpellerPaint paint)
-        {
-            fixed (ImpellerPoint* pfrom = &from)
-            {
-                DisplayListBuilderDrawLineNative(builder, (ImpellerPoint*)pfrom, (ImpellerPoint*)to, paint);
-            }
         }
     }
 }

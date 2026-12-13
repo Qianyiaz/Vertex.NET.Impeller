@@ -15,6 +15,113 @@ namespace Vertex.NET.Impeller
 {
     public unsafe partial class Impeller
     {
+        [LibraryImport(LibName, EntryPoint = "ImpellerDisplayListBuilderRestoreToCount")]
+        [UnmanagedCallConv(CallConvs = new Type[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+        internal static partial void DisplayListBuilderRestoreToCountNative(ImpellerDisplayListBuilder builder, uint count);
+        public static void DisplayListBuilderRestoreToCount(ImpellerDisplayListBuilder builder, uint count)
+        {
+            DisplayListBuilderRestoreToCountNative(builder, count);
+        }
+
+        [LibraryImport(LibName, EntryPoint = "ImpellerDisplayListBuilderClipRect")]
+        [UnmanagedCallConv(CallConvs = new Type[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+        internal static partial void DisplayListBuilderClipRectNative(ImpellerDisplayListBuilder builder, ImpellerRect* rect, ImpellerClipOperation op);
+        public static void DisplayListBuilderClipRect(ImpellerDisplayListBuilder builder, ImpellerRectPtr rect, ImpellerClipOperation op)
+        {
+            DisplayListBuilderClipRectNative(builder, (ImpellerRect*)rect, op);
+        }
+
+        public static void DisplayListBuilderClipRect(ImpellerDisplayListBuilder builder, in ImpellerRect rect, ImpellerClipOperation op)
+        {
+            fixed (ImpellerRect* prect = &rect)
+            {
+                DisplayListBuilderClipRectNative(builder, (ImpellerRect*)prect, op);
+            }
+        }
+
+        [LibraryImport(LibName, EntryPoint = "ImpellerDisplayListBuilderClipOval")]
+        [UnmanagedCallConv(CallConvs = new Type[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+        internal static partial void DisplayListBuilderClipOvalNative(ImpellerDisplayListBuilder builder, ImpellerRect* ovalBounds, ImpellerClipOperation op);
+        public static void DisplayListBuilderClipOval(ImpellerDisplayListBuilder builder, ImpellerRectPtr ovalBounds, ImpellerClipOperation op)
+        {
+            DisplayListBuilderClipOvalNative(builder, (ImpellerRect*)ovalBounds, op);
+        }
+
+        public static void DisplayListBuilderClipOval(ImpellerDisplayListBuilder builder, in ImpellerRect ovalBounds, ImpellerClipOperation op)
+        {
+            fixed (ImpellerRect* povalBounds = &ovalBounds)
+            {
+                DisplayListBuilderClipOvalNative(builder, (ImpellerRect*)povalBounds, op);
+            }
+        }
+
+        [LibraryImport(LibName, EntryPoint = "ImpellerDisplayListBuilderClipRoundedRect")]
+        [UnmanagedCallConv(CallConvs = new Type[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+        internal static partial void DisplayListBuilderClipRoundedRectNative(ImpellerDisplayListBuilder builder, ImpellerRect* rect, ImpellerRoundingRadii* radii, ImpellerClipOperation op);
+        public static void DisplayListBuilderClipRoundedRect(ImpellerDisplayListBuilder builder, ImpellerRectPtr rect, ImpellerRoundingRadiiPtr radii, ImpellerClipOperation op)
+        {
+            DisplayListBuilderClipRoundedRectNative(builder, (ImpellerRect*)rect, (ImpellerRoundingRadii*)radii, op);
+        }
+
+        public static void DisplayListBuilderClipRoundedRect(ImpellerDisplayListBuilder builder, in ImpellerRect rect, ImpellerRoundingRadiiPtr radii, ImpellerClipOperation op)
+        {
+            fixed (ImpellerRect* prect = &rect)
+            {
+                DisplayListBuilderClipRoundedRectNative(builder, (ImpellerRect*)prect, (ImpellerRoundingRadii*)radii, op);
+            }
+        }
+
+        public static void DisplayListBuilderClipRoundedRect(ImpellerDisplayListBuilder builder, ImpellerRectPtr rect, in ImpellerRoundingRadii radii, ImpellerClipOperation op)
+        {
+            fixed (ImpellerRoundingRadii* pradii = &radii)
+            {
+                DisplayListBuilderClipRoundedRectNative(builder, (ImpellerRect*)rect, (ImpellerRoundingRadii*)pradii, op);
+            }
+        }
+
+        public static void DisplayListBuilderClipRoundedRect(ImpellerDisplayListBuilder builder, in ImpellerRect rect, in ImpellerRoundingRadii radii, ImpellerClipOperation op)
+        {
+            fixed (ImpellerRect* prect = &rect)
+            {
+                fixed (ImpellerRoundingRadii* pradii = &radii)
+                {
+                    DisplayListBuilderClipRoundedRectNative(builder, (ImpellerRect*)prect, (ImpellerRoundingRadii*)pradii, op);
+                }
+            }
+        }
+
+        [LibraryImport(LibName, EntryPoint = "ImpellerDisplayListBuilderClipPath")]
+        [UnmanagedCallConv(CallConvs = new Type[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+        internal static partial void DisplayListBuilderClipPathNative(ImpellerDisplayListBuilder builder, ImpellerPath path, ImpellerClipOperation op);
+        public static void DisplayListBuilderClipPath(ImpellerDisplayListBuilder builder, ImpellerPath path, ImpellerClipOperation op)
+        {
+            DisplayListBuilderClipPathNative(builder, path, op);
+        }
+
+        [LibraryImport(LibName, EntryPoint = "ImpellerDisplayListBuilderDrawPaint")]
+        [UnmanagedCallConv(CallConvs = new Type[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+        internal static partial void DisplayListBuilderDrawPaintNative(ImpellerDisplayListBuilder builder, ImpellerPaint paint);
+        public static void DisplayListBuilderDrawPaint(ImpellerDisplayListBuilder builder, ImpellerPaint paint)
+        {
+            DisplayListBuilderDrawPaintNative(builder, paint);
+        }
+
+        [LibraryImport(LibName, EntryPoint = "ImpellerDisplayListBuilderDrawLine")]
+        [UnmanagedCallConv(CallConvs = new Type[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+        internal static partial void DisplayListBuilderDrawLineNative(ImpellerDisplayListBuilder builder, ImpellerPoint* from, ImpellerPoint* to, ImpellerPaint paint);
+        public static void DisplayListBuilderDrawLine(ImpellerDisplayListBuilder builder, ImpellerPointPtr from, ImpellerPointPtr to, ImpellerPaint paint)
+        {
+            DisplayListBuilderDrawLineNative(builder, (ImpellerPoint*)from, (ImpellerPoint*)to, paint);
+        }
+
+        public static void DisplayListBuilderDrawLine(ImpellerDisplayListBuilder builder, in ImpellerPoint from, ImpellerPointPtr to, ImpellerPaint paint)
+        {
+            fixed (ImpellerPoint* pfrom = &from)
+            {
+                DisplayListBuilderDrawLineNative(builder, (ImpellerPoint*)pfrom, (ImpellerPoint*)to, paint);
+            }
+        }
+
         public static void DisplayListBuilderDrawLine(ImpellerDisplayListBuilder builder, ImpellerPointPtr from, in ImpellerPoint to, ImpellerPaint paint)
         {
             fixed (ImpellerPoint* pto = &to)
@@ -344,6 +451,49 @@ namespace Vertex.NET.Impeller
             fixed (ImpellerPoint* ppoint = &point)
             {
                 DisplayListBuilderDrawParagraphNative(builder, paragraph, (ImpellerPoint*)ppoint);
+            }
+        }
+
+        /// <summary>
+        /// ------------------------------------------------------------------------------<br/>
+        /// <br/>
+        /// The glyphs are drawn through the glyph atlas when the paint is<br/>
+        /// a solid color fill. Paints with a color source, and strokes<br/>
+        /// wider than 4, draw the outlines of the glyphs instead, except<br/>
+        /// for color glyphs such as emoji.<br/>
+        /// <br/>
+        /// </summary>
+        [LibraryImport(LibName, EntryPoint = "ImpellerDisplayListBuilderDrawGlyphRun")]
+        [UnmanagedCallConv(CallConvs = new Type[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+        internal static partial void DisplayListBuilderDrawGlyphRunNative(ImpellerDisplayListBuilder builder, ImpellerGlyphRun glyphRun, ImpellerPoint* point, ImpellerPaint paint);
+        /// <summary>
+        /// ------------------------------------------------------------------------------<br/>
+        /// <br/>
+        /// The glyphs are drawn through the glyph atlas when the paint is<br/>
+        /// a solid color fill. Paints with a color source, and strokes<br/>
+        /// wider than 4, draw the outlines of the glyphs instead, except<br/>
+        /// for color glyphs such as emoji.<br/>
+        /// <br/>
+        /// </summary>
+        public static void DisplayListBuilderDrawGlyphRun(ImpellerDisplayListBuilder builder, ImpellerGlyphRun glyphRun, ImpellerPointPtr point, ImpellerPaint paint)
+        {
+            DisplayListBuilderDrawGlyphRunNative(builder, glyphRun, (ImpellerPoint*)point, paint);
+        }
+
+        /// <summary>
+        /// ------------------------------------------------------------------------------<br/>
+        /// <br/>
+        /// The glyphs are drawn through the glyph atlas when the paint is<br/>
+        /// a solid color fill. Paints with a color source, and strokes<br/>
+        /// wider than 4, draw the outlines of the glyphs instead, except<br/>
+        /// for color glyphs such as emoji.<br/>
+        /// <br/>
+        /// </summary>
+        public static void DisplayListBuilderDrawGlyphRun(ImpellerDisplayListBuilder builder, ImpellerGlyphRun glyphRun, in ImpellerPoint point, ImpellerPaint paint)
+        {
+            fixed (ImpellerPoint* ppoint = &point)
+            {
+                DisplayListBuilderDrawGlyphRunNative(builder, glyphRun, (ImpellerPoint*)ppoint, paint);
             }
         }
 
@@ -1106,6 +1256,229 @@ namespace Vertex.NET.Impeller
                 }
 
                 return ret != 0;
+            }
+        }
+
+        /// <summary>
+        /// ------------------------------------------------------------------------------<br/>
+        /// <br/>
+        /// If the mapping has a release callback, the typeface reads the<br/>
+        /// contents in place and calls it once they are no longer needed,<br/>
+        /// which may be immediately if creation fails. Without one, the<br/>
+        /// contents are copied.<br/>
+        /// <br/>
+        /// <br/>
+        /// </summary>
+        [LibraryImport(LibName, EntryPoint = "ImpellerTypefaceNew")]
+        [UnmanagedCallConv(CallConvs = new Type[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+        internal static partial ImpellerTypeface TypefaceNewNative(ImpellerMapping* contents, void* contentsOnReleaseUserData, uint faceIndex);
+        /// <summary>
+        /// ------------------------------------------------------------------------------<br/>
+        /// <br/>
+        /// If the mapping has a release callback, the typeface reads the<br/>
+        /// contents in place and calls it once they are no longer needed,<br/>
+        /// which may be immediately if creation fails. Without one, the<br/>
+        /// contents are copied.<br/>
+        /// <br/>
+        /// <br/>
+        /// </summary>
+        public static ImpellerTypeface TypefaceNew(ImpellerMappingPtr contents, void* contentsOnReleaseUserData, uint faceIndex)
+        {
+            ImpellerTypeface ret = TypefaceNewNative((ImpellerMapping*)contents, contentsOnReleaseUserData, faceIndex);
+            return ret;
+        }
+
+        /// <summary>
+        /// ------------------------------------------------------------------------------<br/>
+        /// <br/>
+        /// If the mapping has a release callback, the typeface reads the<br/>
+        /// contents in place and calls it once they are no longer needed,<br/>
+        /// which may be immediately if creation fails. Without one, the<br/>
+        /// contents are copied.<br/>
+        /// <br/>
+        /// <br/>
+        /// </summary>
+        public static ImpellerTypeface TypefaceNew(in ImpellerMapping contents, void* contentsOnReleaseUserData, uint faceIndex)
+        {
+            fixed (ImpellerMapping* pcontents = &contents)
+            {
+                ImpellerTypeface ret = TypefaceNewNative((ImpellerMapping*)pcontents, contentsOnReleaseUserData, faceIndex);
+                return ret;
+            }
+        }
+
+        /// <summary>
+        /// ------------------------------------------------------------------------------<br/>
+        /// <br/>
+        /// If the mapping has a release callback, the typeface reads the<br/>
+        /// contents in place and calls it once they are no longer needed,<br/>
+        /// which may be immediately if creation fails. Without one, the<br/>
+        /// contents are copied.<br/>
+        /// <br/>
+        /// <br/>
+        /// </summary>
+        public static ImpellerTypeface TypefaceNew(ImpellerMappingPtr contents, nint contentsOnReleaseUserData, uint faceIndex)
+        {
+            ImpellerTypeface ret = TypefaceNewNative((ImpellerMapping*)contents, (void*)contentsOnReleaseUserData, faceIndex);
+            return ret;
+        }
+
+        /// <summary>
+        /// ------------------------------------------------------------------------------<br/>
+        /// <br/>
+        /// If the mapping has a release callback, the typeface reads the<br/>
+        /// contents in place and calls it once they are no longer needed,<br/>
+        /// which may be immediately if creation fails. Without one, the<br/>
+        /// contents are copied.<br/>
+        /// <br/>
+        /// <br/>
+        /// </summary>
+        public static ImpellerTypeface TypefaceNew(in ImpellerMapping contents, nint contentsOnReleaseUserData, uint faceIndex)
+        {
+            fixed (ImpellerMapping* pcontents = &contents)
+            {
+                ImpellerTypeface ret = TypefaceNewNative((ImpellerMapping*)pcontents, (void*)contentsOnReleaseUserData, faceIndex);
+                return ret;
+            }
+        }
+
+        [LibraryImport(LibName, EntryPoint = "ImpellerTypefaceRetain")]
+        [UnmanagedCallConv(CallConvs = new Type[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+        [SuppressGCTransition]
+        internal static partial void TypefaceRetainNative(ImpellerTypeface typeface);
+        public static void TypefaceRetain(ImpellerTypeface typeface)
+        {
+            TypefaceRetainNative(typeface);
+        }
+
+        [LibraryImport(LibName, EntryPoint = "ImpellerTypefaceRelease")]
+        [UnmanagedCallConv(CallConvs = new Type[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+        [SuppressGCTransition]
+        internal static partial void TypefaceReleaseNative(ImpellerTypeface typeface);
+        public static void TypefaceRelease(ImpellerTypeface typeface)
+        {
+            TypefaceReleaseNative(typeface);
+        }
+
+        [LibraryImport(LibName, EntryPoint = "ImpellerGlyphRunNew")]
+        [UnmanagedCallConv(CallConvs = new Type[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+        internal static partial ImpellerGlyphRun GlyphRunNewNative(ImpellerTypeface typeface, float size, ImpellerGlyphRunOptions* options, uint glyphCount, ushort* glyphs, ImpellerPoint* positions);
+        public static ImpellerGlyphRun GlyphRunNew(ImpellerTypeface typeface, float size, ImpellerGlyphRunOptionsPtr options, uint glyphCount, ushort* glyphs, ImpellerPointPtr positions)
+        {
+            ImpellerGlyphRun ret = GlyphRunNewNative(typeface, size, (ImpellerGlyphRunOptions*)options, glyphCount, glyphs, (ImpellerPoint*)positions);
+            return ret;
+        }
+
+        public static ImpellerGlyphRun GlyphRunNew(ImpellerTypeface typeface, float size, in ImpellerGlyphRunOptions options, uint glyphCount, ushort* glyphs, ImpellerPointPtr positions)
+        {
+            fixed (ImpellerGlyphRunOptions* poptions = &options)
+            {
+                ImpellerGlyphRun ret = GlyphRunNewNative(typeface, size, (ImpellerGlyphRunOptions*)poptions, glyphCount, glyphs, (ImpellerPoint*)positions);
+                return ret;
+            }
+        }
+
+        public static ImpellerGlyphRun GlyphRunNew(ImpellerTypeface typeface, float size, ImpellerGlyphRunOptionsPtr options, uint glyphCount, in ushort glyphs, ImpellerPointPtr positions)
+        {
+            fixed (ushort* pglyphs = &glyphs)
+            {
+                ImpellerGlyphRun ret = GlyphRunNewNative(typeface, size, (ImpellerGlyphRunOptions*)options, glyphCount, (ushort*)pglyphs, (ImpellerPoint*)positions);
+                return ret;
+            }
+        }
+
+        public static ImpellerGlyphRun GlyphRunNew(ImpellerTypeface typeface, float size, in ImpellerGlyphRunOptions options, uint glyphCount, in ushort glyphs, ImpellerPointPtr positions)
+        {
+            fixed (ImpellerGlyphRunOptions* poptions = &options)
+            {
+                fixed (ushort* pglyphs = &glyphs)
+                {
+                    ImpellerGlyphRun ret = GlyphRunNewNative(typeface, size, (ImpellerGlyphRunOptions*)poptions, glyphCount, (ushort*)pglyphs, (ImpellerPoint*)positions);
+                    return ret;
+                }
+            }
+        }
+
+        public static ImpellerGlyphRun GlyphRunNew(ImpellerTypeface typeface, float size, ImpellerGlyphRunOptionsPtr options, uint glyphCount, ushort* glyphs, in ImpellerPoint positions)
+        {
+            fixed (ImpellerPoint* ppositions = &positions)
+            {
+                ImpellerGlyphRun ret = GlyphRunNewNative(typeface, size, (ImpellerGlyphRunOptions*)options, glyphCount, glyphs, (ImpellerPoint*)ppositions);
+                return ret;
+            }
+        }
+
+        public static ImpellerGlyphRun GlyphRunNew(ImpellerTypeface typeface, float size, in ImpellerGlyphRunOptions options, uint glyphCount, ushort* glyphs, in ImpellerPoint positions)
+        {
+            fixed (ImpellerGlyphRunOptions* poptions = &options)
+            {
+                fixed (ImpellerPoint* ppositions = &positions)
+                {
+                    ImpellerGlyphRun ret = GlyphRunNewNative(typeface, size, (ImpellerGlyphRunOptions*)poptions, glyphCount, glyphs, (ImpellerPoint*)ppositions);
+                    return ret;
+                }
+            }
+        }
+
+        public static ImpellerGlyphRun GlyphRunNew(ImpellerTypeface typeface, float size, ImpellerGlyphRunOptionsPtr options, uint glyphCount, in ushort glyphs, in ImpellerPoint positions)
+        {
+            fixed (ushort* pglyphs = &glyphs)
+            {
+                fixed (ImpellerPoint* ppositions = &positions)
+                {
+                    ImpellerGlyphRun ret = GlyphRunNewNative(typeface, size, (ImpellerGlyphRunOptions*)options, glyphCount, (ushort*)pglyphs, (ImpellerPoint*)ppositions);
+                    return ret;
+                }
+            }
+        }
+
+        public static ImpellerGlyphRun GlyphRunNew(ImpellerTypeface typeface, float size, in ImpellerGlyphRunOptions options, uint glyphCount, in ushort glyphs, in ImpellerPoint positions)
+        {
+            fixed (ImpellerGlyphRunOptions* poptions = &options)
+            {
+                fixed (ushort* pglyphs = &glyphs)
+                {
+                    fixed (ImpellerPoint* ppositions = &positions)
+                    {
+                        ImpellerGlyphRun ret = GlyphRunNewNative(typeface, size, (ImpellerGlyphRunOptions*)poptions, glyphCount, (ushort*)pglyphs, (ImpellerPoint*)ppositions);
+                        return ret;
+                    }
+                }
+            }
+        }
+
+        [LibraryImport(LibName, EntryPoint = "ImpellerGlyphRunRetain")]
+        [UnmanagedCallConv(CallConvs = new Type[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+        [SuppressGCTransition]
+        internal static partial void GlyphRunRetainNative(ImpellerGlyphRun glyphRun);
+        public static void GlyphRunRetain(ImpellerGlyphRun glyphRun)
+        {
+            GlyphRunRetainNative(glyphRun);
+        }
+
+        [LibraryImport(LibName, EntryPoint = "ImpellerGlyphRunRelease")]
+        [UnmanagedCallConv(CallConvs = new Type[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+        [SuppressGCTransition]
+        internal static partial void GlyphRunReleaseNative(ImpellerGlyphRun glyphRun);
+        public static void GlyphRunRelease(ImpellerGlyphRun glyphRun)
+        {
+            GlyphRunReleaseNative(glyphRun);
+        }
+
+        [LibraryImport(LibName, EntryPoint = "ImpellerGlyphRunGetBounds")]
+        [UnmanagedCallConv(CallConvs = new Type[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+        [SuppressGCTransition]
+        internal static partial void GlyphRunGetBoundsNative(ImpellerGlyphRun glyphRun, ImpellerRect* outBounds);
+        public static void GlyphRunGetBounds(ImpellerGlyphRun glyphRun, ImpellerRectPtr outBounds)
+        {
+            GlyphRunGetBoundsNative(glyphRun, (ImpellerRect*)outBounds);
+        }
+
+        public static void GlyphRunGetBounds(ImpellerGlyphRun glyphRun, ref ImpellerRect outBounds)
+        {
+            fixed (ImpellerRect* poutBounds = &outBounds)
+            {
+                GlyphRunGetBoundsNative(glyphRun, (ImpellerRect*)poutBounds);
             }
         }
 
