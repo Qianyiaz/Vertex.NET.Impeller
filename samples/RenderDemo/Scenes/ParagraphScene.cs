@@ -1,5 +1,4 @@
-﻿using RenderDemo.Core;
-using Vertex.NET.Impeller;
+﻿using Vertex.NET.Impeller;
 
 namespace RenderDemo.Scenes;
 
@@ -44,7 +43,9 @@ public sealed class ParagraphScene : IScene
             🔢 Numbers and symbols: 1234567890 !@#$%^&*()_+-=[]{}|;:'",.<>?/~`
             """u8;
         fixed (byte* pText = text)
+        {
             paragraphBuilder.AddText(pText, (uint)text.Length);
+        }
 
         paragraphBuilder.PopStyle();
 

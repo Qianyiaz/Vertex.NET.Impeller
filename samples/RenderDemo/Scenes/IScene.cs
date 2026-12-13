@@ -1,6 +1,6 @@
 ﻿using Vertex.NET.Impeller;
 
-namespace RenderDemo.Core;
+namespace RenderDemo.Scenes;
 
 public sealed class SceneParameters(int width, int height)
 {

@@ -1,5 +1,4 @@
-﻿using RenderDemo.Core;
-using Vertex.NET.Impeller;
+﻿using Vertex.NET.Impeller;
 
 namespace RenderDemo.Scenes;
 

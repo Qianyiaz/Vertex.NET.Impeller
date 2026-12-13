@@ -1,5 +1,5 @@
-﻿using RenderDemo.Core;
-using RenderDemo.Scenes;
+﻿using RenderDemo.Scenes;
+using RenderDemo.Windowing;
 
 IScene scene = args.FirstOrDefault() switch
 {
