@@ -21,9 +21,8 @@ high-performance 2D/3D rendering capabilities from .NET, without any added abstr
   manual Impeller installation.
 - **Performance-Oriented** – Zero overhead and minimal marshaling, making it suitable for real-time graphics
   applications.
-- **Version** – Built against Impeller
-  commit [9d83c362f88e3575fe277e2ba3f1a83ddc7d1597](https://github.com/flutter/flutter/commit/9d83c362f88e3575fe277e2ba3f1a83ddc7d1597)
-  to ensure ABI compatibility.
+- **Version** – Built using the Impeller binaries provided by
+  [AvaloniaUI/impeller-builder](https://github.com/AvaloniaUI/impeller-builder), ensuring ABI compatibility.
 
 ## 📦 Installation
 
@@ -62,7 +61,7 @@ Vertex.NET.Impeller is released under the MIT License. See the [LICENSE](LICENSE
 [Impeller](https://github.com/flutter/flutter/tree/master/engine/src/flutter/impeller) – This project is a wrapper
 around the Impeller rendering engine, developed by [the Flutter team](https://github.com/flutter).
 
-[AvaloniaUI/NImpeller](https://github.com/AvaloniaUI/NImpeller) – Thanks to the AvaloniaUI team for their excellent
+[AvaloniaUI/NImpeller](https://github.com/AvaloniaUI/Avalonia.NImpeller) – Thanks to the AvaloniaUI team for their excellent
 implementation and design inspiration, which served as a valuable reference.
 
 [HexaGen](https://github.com/HexaEngine/HexaGen) – The structure and approach are inspired by the excellent code
