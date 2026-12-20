@@ -1,4 +1,4 @@
-﻿using Hexa.NET.GLFW;
+﻿using Vertex.NET.GLFW;
 using Vertex.NET.Impeller;
 
 namespace RenderDemo.Graphics.Backends;
@@ -7,31 +7,28 @@ public sealed class OpenGlBackend : IRenderBackend
 {
     private ImpellerContext _context;
     private ImpellerSurface _surface;
-    private GLFWwindowPtr _window;
+    private WindowPtr _window;
 
     public OpenGlBackend()
     {
-        GLFW.WindowHint(GLFW.GLFW_CONTEXT_VERSION_MAJOR, 3);
-        GLFW.WindowHint(GLFW.GLFW_CONTEXT_VERSION_MINOR, 1);
-        GLFW.WindowHint(GLFW.GLFW_CLIENT_API, GLFW.GLFW_OPENGL_ES_API);
+        Glfw.WindowHint(GlfwWindowHintInt.GlfwContextVersionMajor, 3);
+        Glfw.WindowHint(GlfwWindowHintInt.GlfwContextVersionMinor, 1);
+        Glfw.WindowHint(GlfwWindowHintEnum.GlfwClientApi, GlfwClientApi.GlfwOpenglEsApi);
     }
 
-    public unsafe bool InitializeContext(GLFWwindowPtr window)
+    public unsafe bool InitializeContext(WindowPtr window)
     {
         _window = window;
 
-        GLFW.MakeContextCurrent(window);
-        GLFW.SwapInterval(1); // V-sync On
+        _window.MakeContextCurrent();
+        Glfw.SwapInterval(true); // V-sync On
 
-        _context = Impeller.ContextCreateOpenGLESNew(Impeller.GetVersion(), GlProcAddressCallback, null);
+        _context = Impeller.ContextCreateOpenGLESNew(Impeller.GetVersion(), (procName, _) => Glfw.GetProcAddress(procName), null);
         return !_context.IsNull;
     }
 
     public void Resize(int width, int height)
     {
-        if (width <= 0 || height <= 0)
-            return;
-
         if (!_surface.IsNull)
             _surface.Dispose();
 
@@ -44,16 +41,13 @@ public sealed class OpenGlBackend : IRenderBackend
     public void RenderFrame(ImpellerDisplayList displayList)
     {
         _surface.DrawDisplayList(displayList);
-        GLFW.SwapBuffers(_window);
+        _window.SwapBuffers();
     }
 
     public void Dispose()
     {
         _surface.Dispose();
         _context.Dispose();
-        GLFW.MakeContextCurrent(default);
+        Glfw.DetachContextCurrent();
     }
-
-    private static unsafe void* GlProcAddressCallback(byte* procName, void* _) =>
-        GLFW.GetProcAddress(procName);
 }

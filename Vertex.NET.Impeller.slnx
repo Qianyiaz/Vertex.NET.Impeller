@@ -1,6 +1,6 @@
 <Solution>
     <Folder Name="/External/">
-        <Project Path="external/Hexa.NET.GLFW/Hexa.NET.GLFW/Hexa.NET.GLFW.csproj" />
+        <Project Path="external/Hexa.NET.GLFW/Vertex.NET.GLFW/Vertex.NET.GLFW.csproj" />
     </Folder>
     <Folder Name="/Samples/">
         <Project Path="samples/RenderDemo/RenderDemo.csproj" />

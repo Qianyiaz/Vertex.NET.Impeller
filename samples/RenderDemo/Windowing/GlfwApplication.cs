@@ -1,7 +1,7 @@
-﻿using Hexa.NET.GLFW;
-using RenderDemo.Graphics;
+﻿using RenderDemo.Graphics;
 using RenderDemo.Platform.Win32;
 using RenderDemo.Scenes;
+using Vertex.NET.GLFW;
 using Vertex.NET.Impeller;
 
 namespace RenderDemo.Windowing;
@@ -21,42 +21,51 @@ namespace RenderDemo.Windowing;
 /// </remarks>
 public sealed class GlfwApplication : IApplication
 {
-    private IRenderBackend _backend = null!;
-    private SceneParameters _parameters = null!;
+    private SceneParameters? _parameters;
+    private IRenderBackend? _backend;
     private IScene? _scene;
-    private GLFWwindowPtr _window;
+    private WindowPtr _window;
 
     public bool Initialize(int width, int height, ReadOnlySpan<byte> title)
     {
-        if (GLFW.Init() != GLFW.GLFW_TRUE)
+        if (Glfw.Init() != Glfw.GLFW_TRUE)
             return false;
 
         _backend = RenderBackendFactory.Create();
 
-        _window = GLFW.CreateWindow(width, height, title, null, null);
+        _window = Glfw.CreateWindow(width, height, title);
         if (_window.IsNull)
             return false;
 
         if (OperatingSystem.IsWindowsVersionAtLeast(10, 0, 17763))
-            WindowsThemeHelper.Watch(GLFW.GetWin32Window(_window));
+            WindowsThemeHelper.Watch(Glfw.GetWin32Window(_window));
 
         return _backend.InitializeContext(_window);
     }
 
-    public unsafe bool Run()
+    public bool Run()
     {
         if (_scene == null)
             return false;
 
-        GLFW.SetFramebufferSizeCallback(_window, Resize);
-
-        int width = 0, height = 0;
-        GLFW.GetFramebufferSize(_window, ref width, ref height);
-        Resize(_window, width, height);
-
-        while (GLFW.WindowShouldClose(_window) != GLFW.GLFW_TRUE)
+        _window.SetWindowRefreshCallback(RenderFrame);
+        _window.SetFramebufferSizeCallback((w, h) =>
         {
-            GLFW.PollEvents();
+            if (w <= 0 || h <= 0)
+                return;
+
+            _parameters = new SceneParameters(w, h);
+            _backend!.Resize(w, h);
+            RenderFrame();
+        });
+
+        var (width, height) = _window.GetFramebufferSize();
+        _parameters = new SceneParameters(width, height);
+        _backend!.Resize(width, height);
+
+        while (!_window.ShouldClose())
+        {
+            Glfw.PollEvents();
             RenderFrame();
         }
 
@@ -65,39 +74,28 @@ public sealed class GlfwApplication : IApplication
 
     public void SetScene(IScene scene) => _scene = scene;
 
-    public unsafe void Dispose()
+    public void Dispose()
     {
-        if (OperatingSystem.IsWindowsVersionAtLeast(10, 0, 17763) && !_window.IsNull)
-            WindowsThemeHelper.UnWatch(GLFW.GetWin32Window(_window));
+        if (OperatingSystem.IsWindowsVersionAtLeast(10, 0, 17763))
+            WindowsThemeHelper.UnWatch(Glfw.GetWin32Window(_window));
 
-        _backend.Dispose();
-
-        GLFW.SetFramebufferSizeCallback(_window, default(GLFWframebuffersizefun));
-        GLFW.DestroyWindow(_window);
-        GLFW.Terminate();
-    }
-
-    private unsafe void Resize(GLFWwindow* _, int width, int height)
-    {
-        if (width == 0 || height == 0)
-            return;
-
-        _parameters = new SceneParameters(width, height);
-        _backend.Resize(width, height);
-        RenderFrame();
+        _backend?.Dispose();
+        _window.ClearCallbacks();
+        _window.Destroy();
+        Glfw.Terminate();
     }
 
     private void RenderFrame()
     {
         using var builder = Impeller.DisplayListBuilderNew(new ImpellerRect
         {
-            Width = _parameters.Width,
+            Width = _parameters!.Width,
             Height = _parameters.Height
         });
 
         _scene!.Render(builder, _parameters);
         using var displayList = builder.CreateDisplayListNew();
 
-        _backend.RenderFrame(displayList);
+        _backend!.RenderFrame(displayList);
     }
 }
