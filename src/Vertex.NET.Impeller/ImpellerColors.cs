@@ -7,8 +7,8 @@ namespace Vertex.NET.Impeller;
 public static class ImpellerColors
 {
     // Neutrals
-    public static readonly ImpellerColor Transparent = new(0f, 0f, 0f, 0f);
-    public static readonly ImpellerColor Clear = new(0f, 0f, 0f, 0f);
+    public static readonly ImpellerColor Transparent = new(0f);
+    public static readonly ImpellerColor Clear = new(0f);
     public static readonly ImpellerColor Black = new(0f, 0f, 0f, 1f);
     public static readonly ImpellerColor White = new(1f, 1f, 1f, 1f);
     public static readonly ImpellerColor WhiteSmoke = ImpellerColor.FromHex("#F5F5F5");

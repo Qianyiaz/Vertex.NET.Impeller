@@ -29,6 +29,7 @@ public sealed class VulkanBackend : IRenderBackend
     public void RenderFrame(ImpellerDisplayList displayList)
     {
         using var surface = _swapChain.AcquireNextSurfaceNew();
+        if (surface.IsNull) return;
 
         surface.DrawDisplayList(displayList);
         surface.Present();

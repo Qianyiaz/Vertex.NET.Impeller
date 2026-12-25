@@ -38,7 +38,7 @@ public sealed class GlfwApplication : IApplication
             return false;
 
         if (OperatingSystem.IsWindowsVersionAtLeast(10, 0, 17763))
-            WindowsThemeHelper.Watch(Glfw.GetWin32Window(_window));
+            WindowsThemeHelper.Watch(_window.GetWin32Window());
 
         return _backend.InitializeContext(_window);
     }
@@ -77,7 +77,7 @@ public sealed class GlfwApplication : IApplication
     public void Dispose()
     {
         if (OperatingSystem.IsWindowsVersionAtLeast(10, 0, 17763))
-            WindowsThemeHelper.UnWatch(Glfw.GetWin32Window(_window));
+            WindowsThemeHelper.UnWatch(_window.GetWin32Window());
 
         _backend?.Dispose();
         _window.ClearCallbacks();

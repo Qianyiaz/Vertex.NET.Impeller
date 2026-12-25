@@ -62,7 +62,7 @@ public partial struct ImpellerColor
     public ImpellerColor WithAlpha(float alpha) => new(Red, Green, Blue, alpha);
 
     /// <summary>Returns a copy of this color with the given 0..255 alpha.</summary>
-    public ImpellerColor WithAlpha(byte alpha) => new(Red, Green, Blue, alpha / 255f);
+    public readonly ImpellerColor WithAlpha(byte alpha) => new(Red, Green, Blue, alpha / 255f);
 
     /// <summary>Returns a copy of this color with the given 0..1 red component.</summary>
     public ImpellerColor WithRed(float red) => new(red, Green, Blue, Alpha);

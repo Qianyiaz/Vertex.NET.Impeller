@@ -52,8 +52,11 @@ public sealed class MetalBackend : IRenderBackend
 
     public void RenderFrame(ImpellerDisplayList displayList)
     {
-        using var surface =
-            _context.SurfaceCreateWrappedMetalDrawableNew(_metalLayer.NextDrawable);
+        var drawable = _metalLayer.NextDrawable;
+        if (drawable.NativePtr == 0) return;
+
+        using var surface = _context.SurfaceCreateWrappedMetalDrawableNew(drawable);
+        if (surface.IsNull) return;
 
         surface.DrawDisplayList(displayList);
         surface.Present();
@@ -62,8 +65,8 @@ public sealed class MetalBackend : IRenderBackend
     public void Dispose()
     {
         _view?.Layer = default;
-        _device.Dispose();
-        _metalLayer.Dispose();
         _context.Dispose();
+        _metalLayer.Dispose();
+        _device.Dispose();
     }
 }

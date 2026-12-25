@@ -248,6 +248,9 @@ public static partial class Impeller
             ReadOnlySpan<ImpellerPoint> positions,
             ImpellerGlyphRunOptions? options = null)
         {
+            if (glyphs.Length != positions.Length)
+                throw new ArgumentException("glyphs and positions must have the same length.");
+
             var optionsValue = options.GetValueOrDefault();
             var optionsPointer = options.HasValue ? &optionsValue : null;
             fixed (ushort* glyphPointer = glyphs)
@@ -257,6 +260,30 @@ public static partial class Impeller
                     typeface, size, optionsPointer, (uint)glyphs.Length, glyphPointer, positionPointer);
             }
         }
+    }
+
+    #endregion
+
+    #region Typography conveniences
+
+    extension(ImpellerTypographyContext context)
+    {
+        /// <summary>
+        ///     Registers a font from a memory mapping. If <paramref name="familyNameAlias"/>
+        ///     is <c>null</c>, the family name encoded in the font data is used.
+        ///     The mapping must remain alive until the font is no longer needed.
+        /// </summary>
+        /// <returns><c>true</c> if the font was registered; <c>false</c> otherwise.</returns>
+        public bool RegisterFont(in ImpellerMapping contents, string? familyNameAlias = null) =>
+            TypographyContextRegisterFont(context, in contents, 0, familyNameAlias!);
+
+        /// <summary>
+        ///     Creates a typeface from the given font mapping. The mapping must
+        ///     remain alive until the typeface is no longer needed (or, if it has a
+        ///     release callback, until that callback is invoked).
+        /// </summary>
+        public ImpellerTypeface CreateTypeface(in ImpellerMapping contents, uint faceIndex = 0) =>
+            TypefaceNew(in contents, 0, faceIndex);
     }
 
     #endregion
