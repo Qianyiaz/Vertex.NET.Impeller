@@ -2,11 +2,7 @@
 
 namespace RenderDemo.Scenes;
 
-public sealed class SceneParameters(int width, int height)
-{
-    public int Width { get; } = width;
-    public int Height { get; } = height;
-}
+public readonly record struct SceneParameters(int Width, int Height);
 
 public interface IScene
 {

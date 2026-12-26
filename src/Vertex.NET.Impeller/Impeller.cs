@@ -5,7 +5,7 @@ using System.Runtime.InteropServices;
 
 namespace Vertex.NET.Impeller;
 
-public partial class Impeller
+public static partial class Impeller
 {
     static Impeller() => NativeLibrary.SetDllImportResolver(typeof(Impeller).Assembly, ResolveDllImport);
 

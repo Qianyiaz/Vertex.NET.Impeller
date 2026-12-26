@@ -5,7 +5,7 @@ using SharpMetal.QuartzCore;
 namespace RenderDemo.Platform.Macos;
 
 [SupportedOSPlatform("macos")]
-public class NsView(IntPtr nativePtr)
+public class NsView(nint nativePtr)
 {
     public bool WantsLayer
     {

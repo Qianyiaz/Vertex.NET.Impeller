@@ -1,8 +1,8 @@
 ﻿using System.Runtime.Versioning;
-using Hexa.NET.GLFW;
 using RenderDemo.Platform.Macos;
 using SharpMetal.Metal;
 using SharpMetal.QuartzCore;
+using Vertex.NET.GLFW;
 using Vertex.NET.Impeller;
 
 namespace RenderDemo.Graphics.Backends;
@@ -13,20 +13,16 @@ public sealed class MetalBackend : IRenderBackend
     private ImpellerContext _context;
     private MTLDevice _device;
     private CAMetalLayer _metalLayer;
-    private NsView _view = null!;
+    private NsView? _view;
 
     public MetalBackend(MTLDevice device)
     {
         _device = device;
-        GLFW.WindowHint(GLFW.GLFW_CLIENT_API, GLFW.GLFW_NO_API);
+        Glfw.WindowHint(GlfwWindowHintEnum.GlfwClientApi, GlfwClientApi.GlfwNoApi);
     }
 
-    public unsafe bool InitializeContext(GLFWwindowPtr window)
+    public bool InitializeContext(WindowPtr window)
     {
-        var cocoaView = (nint)GLFW.GetCocoaView(window);
-        if (cocoaView == IntPtr.Zero)
-            return false;
-
         _metalLayer = new CAMetalLayer
         {
             Device = _device,
@@ -39,7 +35,7 @@ public sealed class MetalBackend : IRenderBackend
         if (_context.IsNull)
             return false;
 
-        _view = new NsView(cocoaView)
+        _view = new NsView(window.GetCocoaView())
         {
             WantsLayer = true,
             Layer = _metalLayer
@@ -57,13 +53,10 @@ public sealed class MetalBackend : IRenderBackend
     public void RenderFrame(ImpellerDisplayList displayList)
     {
         var drawable = _metalLayer.NextDrawable;
-        if (drawable == IntPtr.Zero)
-            return;
+        if (drawable.NativePtr == 0) return;
 
-        using var surface =
-            Impeller.SurfaceCreateWrappedMetalDrawableNew(_context, drawable);
-        if (surface.IsNull)
-            return;
+        using var surface = _context.SurfaceCreateWrappedMetalDrawableNew(drawable);
+        if (surface.IsNull) return;
 
         surface.DrawDisplayList(displayList);
         surface.Present();
@@ -71,9 +64,9 @@ public sealed class MetalBackend : IRenderBackend
 
     public void Dispose()
     {
-        _view.Layer = default;
-        _device.Dispose();
-        _metalLayer.Dispose();
+        _view?.Layer = default;
         _context.Dispose();
+        _metalLayer.Dispose();
+        _device.Dispose();
     }
 }

@@ -1,8 +1,8 @@
-﻿using Hexa.NET.GLFW;
-using RenderDemo.Graphics.Backends;
-using System.Runtime.InteropServices;
+﻿using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
+using RenderDemo.Graphics.Backends;
 using SharpMetal.Metal;
+using Vertex.NET.GLFW;
 
 namespace RenderDemo.Graphics;
 
@@ -13,7 +13,7 @@ public static class RenderBackendFactory
         if (OperatingSystem.IsMacOS() && TryCreateMacBackend() is { } metalBackend)
             return metalBackend;
 
-        if (GLFW.VulkanSupported() == GLFW.GLFW_TRUE)
+        if (Glfw.VulkanSupported() == Glfw.GLFW_TRUE)
             return new VulkanBackend();
 
         return new OpenGlBackend();
@@ -23,7 +23,7 @@ public static class RenderBackendFactory
     private static MetalBackend? TryCreateMacBackend()
     {
         var device = MTLDevice.CreateSystemDefaultDevice();
-        if (device != 0)
+        if (device.NativePtr == IntPtr.Zero)
             return new MetalBackend(device);
 
         InitMacVulkanLoader();
@@ -41,7 +41,7 @@ public static class RenderBackendFactory
 
             var loader = NativeLibrary.Load(candidate);
             var getInstanceProcAddr = NativeLibrary.GetExport(loader, "vkGetInstanceProcAddr");
-            GLFW.InitVulkanLoader(getInstanceProcAddr);
+            Glfw.InitVulkanLoader(getInstanceProcAddr);
             return;
         }
     }
