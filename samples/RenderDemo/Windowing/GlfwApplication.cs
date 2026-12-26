@@ -21,7 +21,7 @@ namespace RenderDemo.Windowing;
 /// </remarks>
 public sealed class GlfwApplication : IApplication
 {
-    private SceneParameters? _parameters;
+    private SceneParameters _parameters;
     private IRenderBackend? _backend;
     private IScene? _scene;
     private WindowPtr _window;
@@ -89,7 +89,7 @@ public sealed class GlfwApplication : IApplication
     {
         using var builder = Impeller.DisplayListBuilderNew(new ImpellerRect
         {
-            Width = _parameters!.Width,
+            Width = _parameters.Width,
             Height = _parameters.Height
         });
 
