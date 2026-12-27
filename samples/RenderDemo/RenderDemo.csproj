@@ -21,7 +21,7 @@
 
     <ItemGroup>
         <PackageReference Include="SharpMetal" Version="1.1.0" />
+        <PackageReference Include="Vertex.NET.GLFW" Version="1.2.0" />
         <ProjectReference Include="..\..\src\Vertex.NET.Impeller\Vertex.NET.Impeller.csproj" />
-        <ProjectReference Include="..\..\external\Hexa.NET.GLFW\Hexa.NET.GLFW\Hexa.NET.GLFW.csproj" />
     </ItemGroup>
 </Project>

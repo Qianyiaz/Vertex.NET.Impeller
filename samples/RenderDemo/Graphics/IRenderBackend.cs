@@ -1,11 +1,11 @@
-﻿using Hexa.NET.GLFW;
+﻿using Vertex.NET.GLFW;
 using Vertex.NET.Impeller;
 
 namespace RenderDemo.Graphics;
 
 public interface IRenderBackend : IDisposable
 {
-    bool InitializeContext(GLFWwindowPtr window);
+    bool InitializeContext(WindowPtr window);
 
     void Resize(int width, int height);
 

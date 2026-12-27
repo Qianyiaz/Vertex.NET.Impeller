@@ -1,8 +1,8 @@
 ﻿name: build
+
 permissions:
   contents: read
-  packages: write
-  id-token: write
+
 on:
   pull_request:
     branches: [ main ]
@@ -10,9 +10,11 @@ on:
   push:
     branches: [ main ]
     paths: [ 'src/**', '.github/workflows/build.yml' ]
+
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@main
         with:
@@ -22,21 +24,64 @@ jobs:
             src
             tests
             .github
+            samples
             Vertex.NET.Impeller.slnx
+
       - uses: actions/cache@main
         with:
           path: ~/.nuget/packages
-          key: nuget-cache
-      - uses: NuGet/login@v1.2.0
+          key: nuget-cache-${{ runner.os }}
+          restore-keys: |
+            nuget-cache-
+
+      - name: Test
+        run: dotnet test
+
+      - name: Build Release
+        run: dotnet build src/Vertex.NET.Impeller -c Release
+
+      - name: Upload NuGet packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: nupkgs
+          path: '**/*.nupkg'
+          if-no-files-found: error
+
+  publish:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+
+    permissions:
+      packages: write
+      id-token: write
+
+    steps:
+      - name: Download NuGet packages
+        uses: actions/download-artifact@main
+        with:
+          name: nupkgs
+          path: nupkgs
+
+      - name: NuGet login
         id: login
+        uses: NuGet/login@v1.2.0
         with:
           user: Qusay
-      - run: |
-          dotnet test tests/Vertex.NET.Impeller.Test
-          dotnet build src/Vertex.NET.Impeller -c Release
-          dotnet nuget push **/Vertex.NET.Impeller.*.nupkg --source https://api.nuget.org/v3/index.json --api-key ${{steps.login.outputs.NUGET_API_KEY}} --skip-duplicate
-          dotnet nuget push **/Vertex.NET.Impeller.*.nupkg --source https://nuget.pkg.github.com/Qianyiaz/index.json --api-key ${{ secrets.GITHUB_TOKEN }} --skip-duplicate
-      - uses: actions/upload-artifact@main
-        with:
-          name: test-results
-          path: '**/Vertex.NET.Impeller.*.nupkg'
+
+      - name: Push NuGet packages
+        run: |
+          set -euo pipefail
+          shopt -s globstar nullglob
+
+          packages=(nupkgs/**/*.nupkg)
+          [ "${#packages[@]}" -gt 0 ] || { echo "No nupkg found" >&2; exit 1; }
+
+          push() {
+            dotnet nuget push "$1" --source "$2" --api-key "$3" --skip-duplicate
+          }
+
+          for pkg in "${packages[@]}"; do
+            push "$pkg" https://api.nuget.org/v3/index.json "${{ steps.login.outputs.NUGET_API_KEY }}"
+            push "$pkg" https://nuget.pkg.github.com/Qianyiaz/index.json "${{ secrets.GITHUB_TOKEN }}"
+          done
