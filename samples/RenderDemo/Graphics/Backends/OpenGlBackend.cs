@@ -14,6 +14,7 @@ public sealed class OpenGlBackend : IRenderBackend
         Glfw.WindowHint(GlfwWindowHintInt.GlfwContextVersionMajor, 3);
         Glfw.WindowHint(GlfwWindowHintInt.GlfwContextVersionMinor, 1);
         Glfw.WindowHint(GlfwWindowHintEnum.GlfwClientApi, GlfwClientApi.GlfwOpenglEsApi);
+        Glfw.WindowHint(GlfwWindowHintInt.GlfwSamples, 4);
     }
 
     public unsafe bool InitializeContext(WindowPtr window)

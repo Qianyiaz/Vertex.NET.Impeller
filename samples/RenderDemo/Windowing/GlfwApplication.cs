@@ -54,14 +54,19 @@ public sealed class GlfwApplication : IApplication
             if (w <= 0 || h <= 0)
                 return;
 
-            _parameters = new SceneParameters(w, h);
-            _backend!.Resize(w, h);
-            RenderFrame();
+            lock (_renderLock)
+            {
+                _parameters = new SceneParameters(w, h);
+                _backend?.Resize(w, h);
+            }
         });
 
         var (width, height) = _window.GetFramebufferSize();
-        _parameters = new SceneParameters(width, height);
-        _backend!.Resize(width, height);
+        lock (_renderLock)
+        {
+            _parameters = new SceneParameters(width, height);
+            _backend?.Resize(width, height);
+        }
 
         while (!_window.ShouldClose())
         {
@@ -85,17 +90,35 @@ public sealed class GlfwApplication : IApplication
         Glfw.Terminate();
     }
 
+    private readonly Lock _renderLock = new();
+    private int _rendering;
+
     private void RenderFrame()
     {
-        using var builder = Impeller.DisplayListBuilderNew(new ImpellerRect
+        if (Interlocked.Exchange(ref _rendering, 1) != 0)
+            return;
+
+        try
         {
-            Width = _parameters.Width,
-            Height = _parameters.Height
-        });
+            lock (_renderLock)
+            {
+                if (_scene is null || _backend is null)
+                    return;
 
-        _scene!.Render(builder, _parameters);
-        using var displayList = builder.CreateDisplayListNew();
+                using var builder = Impeller.DisplayListBuilderNew(new ImpellerRect
+                {
+                    Width = _parameters.Width,
+                    Height = _parameters.Height
+                });
 
-        _backend!.RenderFrame(displayList);
+                _scene.Render(builder, _parameters);
+                using var displayList = builder.CreateDisplayListNew();
+                _backend.RenderFrame(displayList);
+            }
+        }
+        finally
+        {
+            Volatile.Write(ref _rendering, 0);
+        }
     }
 }

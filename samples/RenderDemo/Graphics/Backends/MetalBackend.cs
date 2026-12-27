@@ -28,7 +28,8 @@ public sealed class MetalBackend : IRenderBackend
             Device = _device,
             PixelFormat = MTLPixelFormat.BGRA8Unorm,
             MaximumDrawableCount = 3,
-            FramebufferOnly = true
+            FramebufferOnly = true,
+            DisplaySyncEnabled = true
         };
 
         _context = Impeller.ContextCreateMetalNew(Impeller.GetVersion());
